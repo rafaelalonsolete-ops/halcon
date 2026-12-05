@@ -209,6 +209,7 @@ body.tv-mode{overflow:hidden;background:#000}
 #chg{display:none;position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:60;max-width:92vw;padding:14px 22px;border-radius:14px;font:700 18px/24px Figtree,sans-serif;color:#fff;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.35);cursor:pointer}
 #chg.on{display:block}
 body.tv-mode #chg{font-size:38px;line-height:48px;padding:22px 40px;border-radius:24px}
+.sosg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.sosg a{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:18px 22px;color:var(--ink);text-decoration:none;border:2px solid transparent}.sosg a b{display:block;font-size:19px;font-weight:600}.sosg a .n{display:block;font-size:15px;color:var(--mut);margin-top:2px}.sosg a i{font-style:normal;font-size:15px;font-weight:600;color:#fff;background:#0071e3;border-radius:980px;padding:8px 18px;white-space:nowrap}.sosg a.red{border-color:#d0021b}.sosg a.red i{background:#d0021b}.v-tablet .tabs button[data-tab=sos]:not(.on){color:#ff6b6b;font-weight:700}@media(max-width:700px){.v-tablet .tabs button,.v-tablet .tabs a{padding:8px 9px!important;font-size:14px!important}}.sosn{margin-top:14px;font-size:15px;color:var(--mut)}.v-tv .sosb{color:#ff6b6b;font-weight:700;font-size:26px}@media(max-width:700px){.sosg{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -284,6 +285,18 @@ function dayExtra(i){
   var ic=dayF(i,'icon');
   return '<div class="dx">'+(ic?esc(ic)+' ':'')+p.join(' · ')+(dayF(i,'ventana')?'<br>'+esc(dayF(i,'ventana')):'')+'</div>';
 }
+function mejorDia(){
+  var best=null,rk={s:0,p:1,n:2};
+  dias8(1,8).forEach(function(i){
+    if(vacio(dayF(i,'beaufort')))return;
+    var k=dayKey(i),b=+dayF(i,'beaufort')||0,r=+dayF(i,'rafaga_bft')||b,o=parseFloat(dayF(i,'olas_m'))||0;
+    var sc=rk[k]*1000+b*100+r*10+o;
+    if(!best||sc<best.sc)best={sc:sc,i:i,k:k,b:b,r:r,o:o};
+  });
+  if(!best)return null;
+  var f=dayF(best.i,'date');
+  return {k:best.k,n:dayN(best.i),s:(best.i===1||vacio(f)?'':f+' · ')+best.b+' Bft · rachas '+best.r+' Bft · olas '+olas(best.o)+' m'+(best.k==='n'?' · ningún día es bueno esta semana':'')};
+}
 function masCards(){
   var c=Math.max(0,Math.min(10,Math.round(parseFloat(D.confort_10)||0))), a=[];
   var kc=c>=7?'s':(c>=4?'p':'n');
@@ -297,8 +310,8 @@ function masCards(){
   var gp=parseFloat(D.gasoil_price), gv=parseFloat(D.gasoil_variacion_eur)||0;
   a.push({t:'Gasoil · Repsol Andratx',v:isNaN(gp)?'—':gp.toFixed(2).replace('.',','),u:'€/L',s:gv===0?'Igual que ayer':((gv>0?'Sube ':'Baja ')+Math.abs(gv).toFixed(2).replace('.',',')+' € vs ayer'),k:gv>0?'n':(gv<0?'s':'')});
   a.push({t:'Regreso antes de',v:esc(g('return_time_recommended')),u:'',s:(D.sunset_time?'Atardecer '+esc(D.sunset_time):'')+(D.ventana_descripcion?' · '+esc(D.ventana_descripcion):'')});
-  var nb=+D.barcos_zona_navegando||0, fb=+D.barcos_zona_fondeados||0;
-  a.push({t:'Barcos en la zona',v:String(+D.barcos_zona_total||(nb+fb)),u:'',s:nb+' navegando · '+fb+' fondeados · en la cala '+(+D.barcos_fondeados||0)});
+  var md=mejorDia();
+  a.push(md?{t:'Mejor día para salir',v:esc(md.n),u:'',s:esc(md.s),k:md.k}:{t:'Mejor día para salir',v:'—',u:'',s:'Sin previsión'});
   var hs=D.boya_dragonera_hs, sin=vacio(hs);
   a.push({t:'Boya Dragonera',v:sin?'—':olas(hs),u:sin?'':'m',s:sin?'Sin lectura ahora':('Periodo '+esc(g('boya_dragonera_periodo'))+' s · '+(D.boya_dragonera_coincide===true||String(D.boya_dragonera_coincide)==='true'?'coincide con la previsión':'difiere de la previsión'))});
   a.push({t:'Fuentes del viento',v:'',u:'',s:'AEMET '+esc(g('fuente_aemet'))+' · Windy '+esc(g('fuente_windy'))+' · OpenWeather '+esc(g('fuente_openweather'))+' · Oleaje '+esc(g('fuente_marine'))});
@@ -339,7 +352,7 @@ function textHtml(modo){
 /* ============ PC ============ */
 function renderPC(){
   var k=decKey(), v=viento(), pk=presKey(), h='';
-  h+='<div class="v-pc k-'+k+'"><nav><div class="l"><b>HALCÓN</b><a href="#hoy">Hoy</a><a href="#dias">15 días</a><a href="#calas">Calas</a><a href="halcon_historico.html">Histórico</a></div><span class="mut" style="font-size:13px">'+consulta()+'</span></nav>';
+  h+='<div class="v-pc k-'+k+'"><nav><div class="l"><b>HALCÓN</b><a href="#hoy">Hoy</a><a href="#dias">15 días</a><a href="#calas">Calas</a><a href="#sos">SOS</a><a href="halcon_historico.html">Histórico</a></div><span class="mut" style="font-size:13px">'+consulta()+'</span></nav>';
   h+='<section class="hero" id="hoy"><div class="eb">'+esc(cap(g('parte_fecha','')))+' · Puerto de Andratx</div><h1>'+DEC[k].h+'</h1><p>'+esc(cut(D.semaforo_razon,170))+'</p>';
   h+='<div class="pill"><i></i>'+DEC[k].w+'</div>';
   h+='<div class="cta"><a class="btn" href="#mas">Ver todos los datos</a><a href="halcon_historico.html">Ver el histórico ›</a></div>';
@@ -352,7 +365,7 @@ function renderPC(){
   var ci=confInfo();h+='<div class="card"><h3>Índice de confort</h3><div><span class="num" style="font-size:64px;line-height:64px;color:'+ci.col+'">'+ci.c+'</span><span style="font-size:24px;font-weight:600;margin-left:6px">/10</span></div><div class="sub">'+ci.desc+(D.confianza_texto?' · '+esc(D.confianza_texto):'')+'</div></div>';
   h+='<div class="card dark" id="calas" style="grid-column:span 2"><h3>Cala recomendada</h3><div><div class="num" style="font-size:44px;line-height:48px">'+esc(g('cala_recomendada'))+'</div><div class="sub" style="margin-top:8px">Protegida de '+esc(g('cala_proteccion'))+'. '+esc(g('cala_fondeo',''))+'. Ocupación '+esc(String(g('ocupacion_cala_recomendada','')).toLowerCase())+'.</div></div><div class="sub">'+(D.cala_restaurante?'Restaurante: '+esc(D.cala_restaurante):'')+'</div></div>';
   h+='</div>';
-  h+='<section class="sec" id="mas"><h2>Todos los datos de hoy</h2><p class="lead">Confort, gasoil, barcos, destinos, travesías y fuentes.</p><div class="mgrid">'+masHtml('pc')+'</div><div class="tgrid">'+textHtml('pc')+'</div></section>';
+  h+='<section class="sec" id="mas"><h2>Todos los datos de hoy</h2><p class="lead">Confort, gasoil, mejor día, destinos, travesías y fuentes.</p><div class="mgrid">'+masHtml('pc')+'</div><div class="tgrid">'+textHtml('pc')+'</div></section>';
   h+='<section class="sec" id="dias"><h2>Los próximos 8 días</h2><p class="lead">Viento y olas previstos en Puerto de Andratx.</p><div class="days">';
   dias8(1,8).forEach(function(i){var kk=dayKey(i);h+='<div class="day k-'+kk+'"><div class="n">'+esc(dayN(i))+' <span class="mut" style="font-weight:400;font-size:13px">'+esc(dayF(i,'date')||'')+'</span></div><div class="e">'+dayLbl(kk)+(dayF(i,'optimal')?' ★':'')+'</div><div class="b">'+esc(dayF(i,'beaufort'))+'<small> Bft</small></div><div class="mut" style="font-size:15px">'+olas(dayF(i,'olas_m'))+' m</div>'+dayExtra(i)+'</div>'});
   h+='</div></section>';
@@ -360,15 +373,28 @@ function renderPC(){
   dias8(9,7).forEach(function(i){var kk=dayKey(i);h+='<div class="k-'+kk+'"><i></i>'+esc(dayN(i))+'</div>'});
   h+='</div><div class="mut" style="font-size:13px">Sin oleaje preciso. La fiabilidad es limitada más allá del día 8.</div></div>';
   h+='<div class="card"><h3>Travesía recomendada</h3><div class="num" style="font-size:40px;line-height:44px">'+esc(g('travesia_recomendada'))+'</div><div class="sub">'+esc(cut(g('travesia_porque',''),170))+'</div><a href="halcon_historico.html" style="font-size:17px">Ver cuánto acierta el parte ›</a></div></div>';
-  h+='</div><footer>HALCÓN · Amarre 263 · Puerto de Andratx · Fiabilidad del parte: '+esc(g('fiabilidad_pct'))+' %</footer></div>';
+  h+='<section class="sec" id="sos"><h2>Emergencias y contactos</h2><p class="lead">Toca un número para llamar.</p>'+sosHtml()+'</section></div><footer>HALCÓN · Amarre 263 · Puerto de Andratx · Fiabilidad del parte: '+esc(g('fiabilidad_pct'))+' %</footer></div>';
   return h;
 }
 
 /* ============ TABLET ============ */
+var SOS=[
+ ['Salvamento Marítimo','900 202 202 · gratuito 24 h','tel:900202202','red'],
+ ['Emergencias','112 · gratuito 24 h','tel:112','red'],
+ ['Club de Vela Port d\'Andratx','+34 971 671 721','tel:+34971671721',''],
+ ['Marina Port Andratx','+34 971 776 136','tel:+34971776136',''],
+ ['Hospital Son Espases','+34 971 205 000','tel:+34971205000',''],
+ ['HALCÓN en MarineTraffic','MMSI 224107190','https://www.marinetraffic.com/en/ais/details/ships/mmsi:224107190','ver']
+];
+function sosHtml(){
+  var h='<div class="sosg">';
+  SOS.forEach(function(x){h+='<a class="'+x[3]+'" href="'+x[2]+'"'+(x[3]==='ver'?' target="_blank" rel="noopener"':'')+'><span><b>'+x[0]+'</b><span class="n">'+x[1]+'</span></span><i>'+(x[3]==='ver'?'Ver':'Llamar')+'</i></a>'});
+  return h+'</div><p class="sosn">En el mar: VHF canal 16 (socorro) · Salvamento Marítimo también por teléfono 900 202 202.</p>';
+}
 function tabBtn(id,t){return '<button data-tab="'+id+'" class="'+(tab===id?'on':'')+'">'+t+'</button>'}
 function renderTablet(){
   var k=decKey(), v=viento(), pk=presKey(), h='';
-  h+='<div class="v-tablet k-'+k+'"><header><div class="t"><b>HALCÓN</b><span>'+esc(cap(g('parte_fecha','')))+'</span></div><div class="tabs">'+tabBtn('hoy','Hoy')+tabBtn('dias','15 días')+tabBtn('calas','Calas')+tabBtn('mas','Todos los datos')+'<a href="halcon_historico.html">Histórico</a></div></header>'+alertaHtml();
+  h+='<div class="v-tablet k-'+k+'"><header><div class="t"><b>HALCÓN</b><span>'+esc(cap(g('parte_fecha','')))+'</span></div><div class="tabs">'+tabBtn('hoy','Hoy')+tabBtn('dias','15 días')+tabBtn('calas','Calas')+tabBtn('mas','Datos')+tabBtn('sos','SOS')+'<a href="halcon_historico.html">Histórico</a></div></header>'+alertaHtml();
   if(tab==='hoy'){
     h+='<main><div class="col" style="width:min(420px,40%)"><div class="card" style="flex:1.45"><h3>Decisión de hoy</h3><div><div class="num c big'+(DEC[k].w.length>7?' long':'')+'">'+DEC[k].w+'</div><div style="font-size:19px;line-height:27px;color:var(--mut);margin-top:14px">'+esc(cut(D.semaforo_razon,120))+'</div><div class="cfb">Confort <b style="color:'+confInfo().col+'">'+confInfo().c+'</b>/10 · '+confInfo().desc+'</div></div><div><button class="btn" data-tab="mas">Todos los datos</button></div></div>';
     h+='<div class="card" style="flex:1"><h3>Cala recomendada</h3><div><div class="num" style="font-size:36px;line-height:40px;letter-spacing:-.02em">'+esc(g('cala_recomendada'))+'</div><div class="sub" style="margin-top:6px">Protegida de '+esc(g('cala_proteccion'))+'. Ocupación '+esc(String(g('ocupacion_cala_recomendada','')).toLowerCase())+'.</div></div></div></div>';
@@ -386,6 +412,8 @@ function renderTablet(){
     h+='</div><div class="card" style="flex-shrink:0;gap:10px"><h3>Tendencia orientativa · días 9 a 15</h3><div class="strip" style="grid-template-columns:repeat(7,minmax(0,1fr));flex:none;height:92px">';
     dias8(9,7).forEach(function(i){var kk=dayKey(i);h+='<div class="k-'+kk+'"><span style="font-weight:600">'+esc(dayN(i))+'</span>'+wi(i)+'<i></i><b>'+esc(dayF(i,'beaufort'))+'<small> Bft</small></b></div>'});
     h+='</div></div></div></main>';
+  } else if(tab==='sos'){
+    h+='<main><div class="col mwrap" style="flex:1"><h3 style="margin:0 0 14px">Emergencias y contactos</h3>'+sosHtml()+'</div></main>';
   } else if(tab==='mas'){
     h+='<main><div class="col mwrap" style="flex:1"><div class="mgrid">'+masHtml('tablet')+'</div><div class="tgrid">'+textHtml('tablet')+'</div></div></main>';
   } else {
@@ -401,7 +429,7 @@ function renderTablet(){
 /* ============ TV ============ */
 var PANTALLAS=1;
 function renderTV(){
-  var k=decKey(), v=viento(), pk=presKey(), h='<div class="v-tv k-'+k+' one"><header><b>HALCÓN</b><span>'+esc(cap(g('parte_fecha','')))+'</span></header>';
+  var k=decKey(), v=viento(), pk=presKey(), h='<div class="v-tv k-'+k+' one"><header><b>HALCÓN</b><span class=\"sosb\">SOS 900 202 202 · 112 · VHF 16</span><span>'+esc(cap(g('parte_fecha','')))+'</span></header>';
   var al=alertaHtml();
   h+='<section><div class="eb">'+DEC[k].w+'</div><h1>'+DEC[k].h+'</h1><p class="lead">'+esc(cut(D.semaforo_razon,110))+'</p></section>'+al;
   h+='<section class="m4"><div class="m"><h3>Viento</h3><div class="v num">'+esc(v.bft)+'<small>Bft</small></div><p>'+esc(v.dir)+'</p></div>';
@@ -410,7 +438,7 @@ function renderTV(){
   h+='<div class="m k-'+pk+'"><h3>Presión</h3><div class="v num c">'+esc(g('presion_hpa'))+'<small>'+esc(g('presion_flecha',''))+'</small></div><p>hPa · '+esc(g('presion_tendencia',''))+'</p></div></section>';
   var mc=masCards(), pick=[0,2,3,4,6,7,8];
   h+='<section class="mini">';
-  pick.forEach(function(ix){var x=mc[ix];if(!x)return;var sh={'Índice de confort':'Confort','Gasoil · Repsol Andratx':'Gasoil','Regreso antes de':'Regreso','Barcos en la zona':'Barcos'};h+='<div class="m'+(x.k?' k-'+x.k:'')+'"><h3>'+(sh[x.t]||x.t)+'</h3><div class="v num">'+x.v+(x.u?'<small>'+x.u+'</small>':'')+'</div></div>'});
+  pick.forEach(function(ix){var x=mc[ix];if(!x)return;var sh={'Índice de confort':'Confort','Gasoil · Repsol Andratx':'Gasoil','Regreso antes de':'Regreso','Mejor día para salir':'Mejor día'};h+='<div class="m'+(x.k?' k-'+x.k:'')+'"><h3>'+(sh[x.t]||x.t)+'</h3><div class="v num">'+x.v+(x.u?'<small>'+x.u+'</small>':'')+'</div></div>'});
   h+='</section><section class="d8x">';
   dias8(1,8).forEach(function(i){var kk=dayKey(i);var tp=dayF(i,'temp');
     h+='<div class="k-'+kk+'"><div class="n">'+esc(dayN(i))+' '+wi(i)+'</div><div class="e">'+dayLbl(kk)+(dayF(i,'optimal')?' ★':'')+'</div><div class="b">'+esc(dayF(i,'beaufort'))+'<span class="s"> Bft</span></div><div class="s">'+olas(dayF(i,'olas_m'))+' m'+(vacio(tp)?'':' · '+esc(tp)+'°')+'</div></div>'});
