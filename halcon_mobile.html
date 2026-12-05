@@ -206,6 +206,9 @@ body.tv-mode{overflow:hidden;background:#000}
 .v-tv.one .m4 .m .v,.v-tv.one .m4 .m .v.c{font-size:84px!important;line-height:88px}
 .v-tv.one .d8x>div{padding:16px 14px}.v-tv.one .d8x .n{font-size:30px}.v-tv.one .d8x .e{font-size:25px}.v-tv.one .d8x .b{font-size:56px;line-height:60px}.v-tv.one .d8x .s{font-size:23px}
 .v-tv.one .cala3 .m{padding:18px 26px}.v-tv.one .cala3 .m h3{font-size:25px}.v-tv.one .cala3 .v{font-size:52px!important;line-height:56px!important}
+#chg{display:none;position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:60;max-width:92vw;padding:14px 22px;border-radius:14px;font:700 18px/24px Figtree,sans-serif;color:#fff;text-align:center;box-shadow:0 8px 28px rgba(0,0,0,.35);cursor:pointer}
+#chg.on{display:block}
+body.tv-mode #chg{font-size:38px;line-height:48px;padding:22px 40px;border-radius:24px}
 </style>
 </head>
 <body>
@@ -228,9 +231,22 @@ function cut(t,n){t=String(t||'').trim();if(t.length<=n)return t;var s=t.slice(0
 function cap(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)}
 function dirNombre(x){return NOMBRES[x]||x||'—'}
 function decKey(){
-  var t=String(D.decision||'').toUpperCase().replace(/[^A-Z]/g,'');
-  if(t.indexOf('NOSALIR')===0)return 'n'; if(t.indexOf('PRECAU')===0)return 'p'; if(t==='SALIR')return 's';
-  var s=String(D.semaforo||'').toUpperCase(); return s==='ROJO'?'n':(s==='AMARILLO'?'p':'s');
+  if(D.forecast_day1_beaufort!==undefined&&D.forecast_day1_beaufort!==''&&D.forecast_day1_beaufort!==null)return dayKey(1);
+  var b=+D.viento_bft||0,r=Math.max(+D.wind_gust_beaufort||0,b);
+  if(b>=4)return 'n'; if(b===3&&r>=4)return 'p'; return 's';
+}
+function avisoCambio(){
+  var k=decKey(),prev=null;
+  try{prev=localStorage.getItem('halcon_dec_prev');localStorage.setItem('halcon_dec_prev',k)}catch(e){}
+  if(prev&&prev!==k&&DEC[prev])mostrarCambio(prev,k);
+}
+var chgTimer;
+function mostrarCambio(a,b){
+  var el=document.getElementById('chg');
+  if(!el){el=document.createElement('div');el.id='chg';el.onclick=function(){el.className=''};document.body.appendChild(el)}
+  el.style.background={s:'#1f8a4c',p:'#c76a00',n:'#d0021b'}[b];
+  el.textContent='Cambio de decisión: '+DEC[a].w+' → '+DEC[b].w+'  (toca para cerrar)';
+  el.className='on';clearTimeout(chgTimer);chgTimer=setTimeout(function(){el.className=''},120000);
 }
 var DEC={s:{w:'Salir',h:'Hoy se puede salir.'},p:{w:'Precaución',h:'Hoy, con precaución.'},n:{w:'No salir',h:'Hoy mejor no salir.'}};
 function dayKey(i){var b=+D['forecast_day'+i+'_beaufort']||0,r=+D['forecast_day'+i+'_rafaga_bft']||b;if(b>=4)return 'n';if(b===3&&r>=4)return 'p';return 's'}
@@ -454,7 +470,7 @@ function pedir(i){
 }
 function cargar(){
   return pedir(0).then(function(j){
-    D=j; if(!vista)setVista(elegida(),false); else pintar();
+    D=j; avisoCambio(); if(!vista)setVista(elegida(),false); else pintar();
   }).catch(function(e){
     console.warn('Error cargando data.json',e);
     if(!D)document.getElementById('app').innerHTML='<p style="padding:48px;font-size:21px;font-family:Figtree,sans-serif;color:#888">No se pudo cargar el parte. Se reintenta en 5 minutos.</p>';
