@@ -164,6 +164,23 @@ body.tv-mode{overflow:hidden;background:#000}
 .v-tv .ttv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .v-tv .ttv .m p{font-size:24px;line-height:32px}
 .v-tv .dx{font-size:22px;line-height:28px}
+
+.v-tv .mini{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:14px}
+.v-tv .mini .m{padding:16px 18px;border-radius:26px}
+.v-tv .mini .m h3{font-size:24px}
+.v-tv .mini .m .v{font-size:48px;line-height:52px;margin-top:2px}
+.v-tv .mini .m .v small{font-size:24px;margin-left:6px}
+.v-tv .mini .m p{font-size:21px;line-height:27px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v-tv .d8x{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
+.v-tv .d8x>div{background:var(--card);border-radius:24px;padding:16px 14px;border-top:6px solid var(--c)}
+.v-tv .d8x .n{font-size:28px;font-weight:600;white-space:nowrap}
+.v-tv .d8x .e{font-size:23px;font-weight:600;color:var(--c);margin-top:2px;white-space:nowrap}
+.v-tv .d8x .b{font-size:52px;line-height:56px;font-weight:700;margin-top:6px}
+.v-tv .d8x .b .s{font-size:22px;font-weight:600}
+.v-tv .d8x .s{font-size:21px;line-height:27px;color:var(--mut);margin-top:2px}
+.v-tv .cala3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:20px}
+.v-tv .cala3 .m{padding:20px 28px}
+.v-tv .cala3 .m p{font-size:24px;line-height:31px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 </head>
 <body>
@@ -214,6 +231,7 @@ function dias8(i0,n){var a=[];for(var i=i0;i<i0+n;i++)a.push(i);return a}
 var CONF_COL=['#e74c3c','#e74c3c','#c0392b','#e67e22','#e67e22','#f39c12','#f1c40f','#2ecc71','#27ae60','#1abc9c','#16a085'];
 var CONF_DESC=['Peligroso','Muy malo','Malo','Limitado','Aceptable','Moderado','Bueno','Muy bueno','Excelente','Excepcional','Perfecto'];
 function vacio(x){return x===undefined||x===null||x===''}
+function wi(i){var ic=dayF(i,'icon');return ic?'<span class="wi">'+esc(ic)+'</span>':''}
 function dayExtra(i){
   var p=[];
   if(!vacio(dayF(i,'wind_dir')))p.push(esc(dayF(i,'wind_dir')));
@@ -318,13 +336,13 @@ function renderTablet(){
     h+='<div class="card k-'+pk+'"><h3>Presión</h3><div class="c"><span class="num" style="font-size:56px;line-height:60px">'+esc(g('presion_hpa'))+'</span><span style="font-size:20px;font-weight:600;margin-left:6px">hPa '+esc(g('presion_flecha',''))+'</span></div><div class="sub">'+esc(g('presion_interpretacion',''))+'</div></div>';
     h+='<div class="card"><h3>Temperatura · UV</h3><div><span class="num" style="font-size:56px;line-height:60px">'+esc(g('temp_c'))+'°</span><span style="font-size:24px;font-weight:600;margin-left:14px;color:var(--mut)">UV '+esc(g('uv_index'))+'</span></div><div class="sub">Agua a '+esc(g('agua_c'))+'° · '+esc(g('uv_descripcion',''))+'</div></div></div>';
     h+='<div class="card" style="flex:1;gap:10px"><h3>Próximos 8 días</h3><div class="strip">';
-    dias8(1,8).forEach(function(i){var kk=dayKey(i);h+='<div class="k-'+kk+'"><span style="font-weight:600">'+esc(dayN(i))+'</span><i></i><b>'+esc(dayF(i,'beaufort'))+'<small> Bft</small></b><small>'+olas(dayF(i,'olas_m'))+' m</small></div>'});
+    dias8(1,8).forEach(function(i){var kk=dayKey(i);h+='<div class="k-'+kk+'"><span style="font-weight:600">'+esc(dayN(i))+'</span>'+wi(i)+'<i></i><b>'+esc(dayF(i,'beaufort'))+'<small> Bft</small></b><small>'+olas(dayF(i,'olas_m'))+' m</small></div>'});
     h+='</div></div></div></main>';
   } else if(tab==='dias'){
     h+='<main><div class="col" style="flex:1"><div class="dgrid">';
     dias8(1,8).forEach(function(i){var kk=dayKey(i);h+='<div class="card k-'+kk+'"><div class="n">'+esc(dayN(i))+' <span class="mut" style="font-weight:400;font-size:13px">'+esc(dayF(i,'date')||'')+'</span></div><div class="e">'+dayLbl(kk)+(dayF(i,'optimal')?' ★':'')+'</div><div class="b">'+esc(dayF(i,'beaufort'))+'<span style="font-size:15px;font-weight:500;color:var(--mut)"> Bft '+esc(dayF(i,'wind_dir')||'')+'</span></div><div class="sub" style="font-size:15px">'+olas(dayF(i,'olas_m'))+' m · '+esc(dayF(i,'temp')||'—')+'°</div>'+dayExtra(i)+'</div>'});
     h+='</div><div class="card" style="flex-shrink:0;gap:10px"><h3>Tendencia orientativa · días 9 a 15</h3><div class="strip" style="grid-template-columns:repeat(7,minmax(0,1fr));flex:none;height:92px">';
-    dias8(9,7).forEach(function(i){var kk=dayKey(i);h+='<div class="k-'+kk+'"><span style="font-weight:600">'+esc(dayN(i))+'</span><i></i><b>'+esc(dayF(i,'beaufort'))+'<small> Bft</small></b></div>'});
+    dias8(9,7).forEach(function(i){var kk=dayKey(i);h+='<div class="k-'+kk+'"><span style="font-weight:600">'+esc(dayN(i))+'</span>'+wi(i)+'<i></i><b>'+esc(dayF(i,'beaufort'))+'<small> Bft</small></b></div>'});
     h+='</div></div></div></main>';
   } else if(tab==='mas'){
     h+='<main><div class="col mwrap" style="flex:1"><div class="mgrid">'+masHtml('tablet')+'</div><div class="tgrid">'+textHtml('tablet')+'</div></div></main>';
@@ -339,37 +357,31 @@ function renderTablet(){
 }
 
 /* ============ TV ============ */
-var PANTALLAS=5;
+var PANTALLAS=2;
 function renderTV(){
   var k=decKey(), v=viento(), pk=presKey(), h='<div class="v-tv k-'+k+'"><header><b>HALCÓN</b><span>'+esc(cap(g('parte_fecha','')))+'</span></header>';
   var al=alertaHtml();
   if(pantalla===0){
-    h+='<section><div class="eb">'+DEC[k].w+'</div><h1>'+DEC[k].h+'</h1><p class="lead">'+esc(cut(D.semaforo_razon,130))+'</p></section>'+al;
+    h+='<section><div class="eb">'+DEC[k].w+'</div><h1 style="font-size:104px;line-height:108px">'+DEC[k].h+'</h1><p class="lead" style="font-size:32px;line-height:42px">'+esc(cut(D.semaforo_razon,130))+'</p></section>'+al;
     h+='<section class="m4"><div class="m"><h3>Viento</h3><div class="v num">'+esc(v.bft)+'<small>Bft</small></div><p>'+esc(v.dir)+'</p></div>';
     h+='<div class="m"><h3>Olas</h3><div class="v num">'+olas(D.olas_m)+'<small>m</small></div><p>Periodo de '+esc(g('wave_period'))+' s</p></div>';
     h+='<div class="m"><h3>Temperatura</h3><div class="v num">'+esc(g('temp_c'))+'°</div><p>Agua a '+esc(g('agua_c'))+'°</p></div>';
     h+='<div class="m k-'+pk+'"><h3>Presión</h3><div class="v num c" style="font-size:96px">'+esc(g('presion_hpa'))+'<small>'+esc(g('presion_flecha',''))+'</small></div><p>hPa · '+esc(g('presion_tendencia',''))+'</p></div></section>';
-    h+='<section class="d5">';
-    dias8(1,5).forEach(function(i){var kk=dayKey(i);h+='<div class="k-'+kk+'"><div class="n">'+esc(dayN(i))+'</div><div class="e">'+dayLbl(kk)+'</div><div class="s">'+esc(dayF(i,'beaufort'))+' Bft · '+olas(dayF(i,'olas_m'))+' m</div></div>'});
+    var mc=masCards(), pick=[0,2,3,4,6,7,8];
+    h+='<section class="mini">';
+    pick.forEach(function(ix){var x=mc[ix];if(!x)return;h+='<div class="m'+(x.k?' k-'+x.k:'')+'"><h3>'+x.t+'</h3><div class="v num">'+x.v+(x.u?'<small>'+x.u+'</small>':'')+'</div><p>'+x.s+'</p></div>'});
     h+='</section>';
-  } else if(pantalla===1){
-    h+='<section><h2>Los próximos 15 días</h2><p class="lead" style="margin-top:6px">'+esc(cut(g('tendencia_general',''),120))+'</p></section>'+al;
-    h+='<section class="d8">';
-    dias8(1,8).forEach(function(i){var kk=dayKey(i);h+='<div class="k-'+kk+'"><div class="n">'+esc(dayN(i))+' <span class="s" style="font-size:24px">'+esc(dayF(i,'date')||'')+'</span></div><div class="e">'+dayLbl(kk)+(dayF(i,'optimal')?' ★':'')+'</div><div class="b">'+esc(dayF(i,'beaufort'))+'<span class="s"> Bft</span></div><div class="s">'+olas(dayF(i,'olas_m'))+' m</div>'+dayExtra(i)+'</div>'});
+  } else {
+    h+='<section><h2 style="font-size:60px;line-height:64px">Próximos días</h2></section>'+al;
+    h+='<section class="d8x">';
+    dias8(1,8).forEach(function(i){var kk=dayKey(i);var dr=dayF(i,'wind_dir'),tp=dayF(i,'temp'),ll=dayF(i,'lluvia_pct');
+      h+='<div class="k-'+kk+'"><div class="n">'+esc(dayN(i))+' '+wi(i)+'</div><div class="e">'+dayLbl(kk)+(dayF(i,'optimal')?' ★':'')+'</div><div class="b">'+esc(dayF(i,'beaufort'))+'<span class="s"> Bft</span></div><div class="s">'+olas(dayF(i,'olas_m'))+' m'+(vacio(tp)?'':' · '+esc(tp)+'°')+'</div><div class="s">'+(vacio(dr)?'':esc(dr))+(!vacio(ll)&&+ll>0?' · '+esc(ll)+'%':'')+'</div></div>'});
     h+='</section><section><div class="t7">';
     dias8(9,7).forEach(function(i){var kk=dayKey(i);h+='<div class="k-'+kk+'"><i></i>'+esc(dayN(i))+' · '+esc(dayF(i,'beaufort'))+' Bft</div>'});
     h+='</div></section>';
-  } else if(pantalla===3){
-    h+='<section style="margin-top:24px"><h2 style="font-size:56px;line-height:60px">Más datos de hoy</h2></section>'+al;
-    h+='<section class="mtv">'+masHtml('tv')+'</section>';
-  } else if(pantalla===4){
-    h+='<section style="margin-top:24px"><h2 style="font-size:56px;line-height:60px">Destinos, travesías y fuentes</h2></section>'+al;
-    h+='<section class="ttv">'+textHtml('tv')+'</section>';
-  } else {
-    h+='<section><h2>Dónde ir hoy</h2></section>'+al;
-    h+='<section class="cala"><div class="m"><h3>Cala recomendada</h3><div class="v num" style="font-size:84px;line-height:92px">'+esc(g('cala_recomendada'))+'</div><p>Protegida de '+esc(g('cala_proteccion'))+'. '+esc(g('cala_fondeo',''))+'.</p><p>Ocupación '+esc(String(g('ocupacion_cala_recomendada','')).toLowerCase())+(D.cala_restaurante?' · Restaurante '+esc(D.cala_restaurante):'')+'</p></div>';
-    h+='<div class="m"><h3>Travesía recomendada</h3><div class="v num" style="font-size:72px;line-height:80px">'+esc(g('travesia_recomendada'))+'</div><p>'+esc(cut(g('travesia_porque',''),110))+'</p></div></section>';
-    h+='<section class="m4" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="m"><h3>Salir y volver</h3><p style="font-size:40px;color:var(--ink);margin-top:10px">'+esc(g('ventana_inicio'))+' a '+esc(g('ventana_fin'))+'</p></div><div class="m"><h3>Amanecer</h3><p style="font-size:40px;color:var(--ink);margin-top:10px">'+esc(g('sunrise_time'))+'</p></div><div class="m"><h3>Atardecer</h3><p style="font-size:40px;color:var(--ink);margin-top:10px">'+esc(g('sunset_time'))+'</p></div></section>';
+    h+='<section class="cala3"><div class="m"><h3>Cala recomendada</h3><div class="v num" style="font-size:60px;line-height:64px">'+esc(g('cala_recomendada'))+'</div><p>Protegida de '+esc(g('cala_proteccion'))+'. Ocupación '+esc(String(g('ocupacion_cala_recomendada','')).toLowerCase())+(D.cala_restaurante?' · '+esc(D.cala_restaurante):'')+'</p></div>';
+    h+='<div class="m"><h3>Travesía recomendada</h3><div class="v num" style="font-size:60px;line-height:64px">'+esc(g('travesia_recomendada'))+'</div><p>'+esc(cut(g('travesia_porque',''),90))+'</p></div>';
+    h+='<div class="m"><h3>Salir y volver</h3><div class="v num" style="font-size:60px;line-height:64px">'+esc(g('ventana_inicio'))+' a '+esc(g('ventana_fin'))+'</div><p>Amanecer '+esc(g('sunrise_time'))+' · Atardecer '+esc(g('sunset_time'))+'</p></div></section>';
   }
   h+='<footer class="dots">';
   for(var i=0;i<PANTALLAS;i++)h+='<i class="'+(i===pantalla?'on':'')+'"></i>';
@@ -434,6 +446,65 @@ function cargar(){
   });
 }
 cargar(); setInterval(cargar,5*60*1000);
+</script>
+<script>
+(function(){
+var P={
+wind:'<path d="M3 8h10a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/>',
+waves:'<path d="M2 8c2.5-2 4.5-2 7 0s4.5 2 7 0 4-2 6 0"/><path d="M2 15c2.5-2 4.5-2 7 0s4.5 2 7 0 4-2 6 0"/>',
+thermo:'<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>',
+gauge:'<circle cx="12" cy="13" r="8"/><path d="M12 13l4-4"/><path d="M12 5v2M4 13h2M18 13h2"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+swirl:'<path d="M3 9h14l-3-3"/><path d="M21 15H7l3 3"/>',
+smile:'<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9.5h.01M15 9.5h.01"/>',
+shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/>',
+fuel:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M6 8h6"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+boat:'<path d="M12 3v11"/><path d="M12 4l7 9h-7"/><path d="M5 17h14l-2 4H7z"/>',
+buoy:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/>',
+db:'<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+pin:'<path d="M12 21s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/>',
+anchor:'<circle cx="12" cy="5" r="2"/><path d="M12 7v14"/><path d="M8 11h8"/><path d="M4 14a8 8 0 0 0 16 0"/>',
+cloud:'<path d="M7 19a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.7 1.2A3.4 3.4 0 0 1 17 19z"/>',
+suncloud:'<circle cx="8" cy="8" r="2.8"/><path d="M8 2v1.5M2 8h1.5M3.8 3.8l1 1M12.2 3.8l-1 1"/><path d="M9 20a3.5 3.5 0 0 1-.3-7 5 5 0 0 1 9.6 1A3 3 0 0 1 18 20z"/>',
+rainsun:'<circle cx="8" cy="7" r="2.6"/><path d="M8 2v1.2M3 7H2M4 3.5l.8.8M12 3.5l-.8.8"/><path d="M9 16a3.5 3.5 0 0 1-.3-6.5 5 5 0 0 1 9.6 1A3 3 0 0 1 18 16z"/><path d="M9 19l-1 2.5M13 19l-1 2.5M17 19l-1 2.5"/>',
+rain:'<path d="M7 15a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.7 1.2A3.4 3.4 0 0 1 17 15z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',
+storm:'<path d="M7 14a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.7 1.2A3.4 3.4 0 0 1 17 14z"/><path d="M12.5 14l-2.5 4h4l-2.5 4"/>',
+fog:'<path d="M4 8h16M3 12h18M5 16h14M8 20h8"/>',
+snow:'<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/>'
+};
+function svg(n){return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||P.sun)+'</svg>'}
+var MAP=[['confort','smile'],['fiabil','shield'],['fuentes','db'],['temperatura','thermo'],['presi','gauge'],['uv','sun'],['viento','wind'],['olas','waves'],['lluvia','drop'],['visib','eye'],['corriente','swirl'],['gasoil','fuel'],['regreso','clock'],['barcos','boat'],['boya','buoy'],['destino','pin'],['traves','compass'],['tendencia','trend'],['aemet','alert'],['cala','anchor']];
+var W=[[/[☀🌞]/u,'sun'],[/[🌤🌥⛅]/u,'suncloud'],[/☁/u,'cloud'],[/🌦/u,'rainsun'],[/[🌧☔]/u,'rain'],[/[⛈🌩]/u,'storm'],[/🌫/u,'fog'],[/[❄🌨]/u,'snow'],[/[💨🌪]/u,'wind']];
+function dec(){
+  document.querySelectorAll('h3:not([data-ic])').forEach(function(h){
+    h.setAttribute('data-ic','1');var t=h.textContent.toLowerCase();
+    for(var i=0;i<MAP.length;i++){if(t.indexOf(MAP[i][0])>-1){h.insertAdjacentHTML('afterbegin',svg(MAP[i][1]));break}}
+  });
+  document.querySelectorAll('.wi:not([data-ic])').forEach(function(d){
+    d.setAttribute('data-ic','1');var e=d.textContent,name='sun';
+    for(var i=0;i<W.length;i++){if(W[i][0].test(e)){name=W[i][1];break}}
+    d.innerHTML=svg(name);
+  });
+  document.querySelectorAll('.dx:not([data-ic])').forEach(function(d){
+    d.setAttribute('data-ic','1');var n=d.firstChild;
+    if(n&&n.nodeType===3){var m=n.nodeValue.match(/^\s*(\S+)/);
+      if(m&&/[^\x00-\x7F]/.test(m[1])&&!/^[A-Za-z0-9]/.test(m[1])){
+        var name='sun';for(var i=0;i<W.length;i++){if(W[i][0].test(m[1])){name=W[i][1];break}}
+        n.nodeValue=n.nodeValue.replace(/^\s*\S+\s?/,'');d.insertAdjacentHTML('afterbegin',svg(name)+' ');}}
+  });
+}
+var st=document.createElement('style');
+st.textContent='h3 .ic{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.45em;flex:none}.wi .ic{width:1.35em;height:1.35em;vertical-align:-.3em}.dx .ic{width:1.5em;height:1.5em;vertical-align:-.4em;margin-right:.2em}';
+document.head.appendChild(st);
+var q=false;new MutationObserver(function(){if(q)return;q=true;requestAnimationFrame(function(){q=false;dec()})}).observe(document.body,{childList:true,subtree:true});
+dec();
+})();
 </script>
 </body>
 </html>
