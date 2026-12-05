@@ -2,697 +2,438 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HALCÓN">
+<meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=2">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=2">
 <link rel="shortcut icon" href="favicon.ico?v=2">
 <link rel="apple-touch-icon" href="icon-180.png?v=2">
-<title>HALCÓN · Dashboard</title>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<title>HALCÓN · Parte Marítimo</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --navy:#0A1628;--navy2:#0F2540;--navy3:#1B3A5C;
-    --gold:#C9A84C;--gold2:#E8C96A;--gold10:rgba(201,168,76,0.10);--gold30:rgba(201,168,76,0.30);
-    --white:rgba(255,255,255,1);--white60:rgba(255,255,255,0.6);--white30:rgba(255,255,255,0.3);--white10:rgba(255,255,255,0.08);
-    --go:#27AE60;--warn:#E8A020;--stop:#C0392B;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--navy);font-family:'Figtree',sans-serif;color:var(--white);width:100vw;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Figtree,-apple-system,"Helvetica Neue",Arial,sans-serif;background:var(--bg,#fff);color:var(--ink,#1d1d1f);-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+#app{min-height:100%}
 
-  /* TOP BAR */
-  .topbar{background:var(--navy2);border-bottom:1px solid var(--gold30);padding:10px 36px;display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
-  .brand{font-family:'Figtree',sans-serif;font-size:26px;font-weight:900;color:var(--gold);letter-spacing:-0.02em}
-  .brand-sub{font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:rgba(255,255,255,0.65);font-weight:600}
-  .divider-v{width:1px;height:32px;background:var(--gold30)}
-  .topbar-left{display:flex;align-items:center;gap:18px}
-  .topbar-center{font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:rgba(255,255,255,0.7);font-weight:600}
-  .topbar-right{display:flex;align-items:center;gap:16px}
-  .clock{font-family:'Figtree',sans-serif;font-size:22px;font-weight:700;color:var(--gold)}
-  .date-lbl{font-size:10px;color:var(--white30);text-align:right;font-weight:500}
-  .countdown{font-size:11px;color:var(--gold);text-align:center;font-weight:700;letter-spacing:0.05em;margin-top:3px;opacity:0.85}
-  .live-badge{font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:var(--go);background:rgba(39,174,96,0.1);border:1px solid rgba(39,174,96,0.3);padding:3px 10px;font-weight:700}
+/* ---------- temas ---------- */
+.v-pc{--bg:#fff;--card:#f5f5f7;--ink:#1d1d1f;--mut:#6e6e73;--line:#d2d2d7;--ok:#1d7a34;--warn:#b25000;--bad:#d70015;--link:#0066cc;--shadow:0 4px 24px rgba(0,0,0,.08);--dark:#1d1d1f;--darkink:#f5f5f7;--darkmut:#a1a1a6}
+.v-tablet,.v-tv{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mut:#a1a1a6;--line:#38383a;--ok:#30d158;--warn:#ff9f0a;--bad:#ff453a;--link:#2997ff;--shadow:none}
+.v-pc,.v-tablet,.v-tv{color:var(--ink);background:var(--bg)}
+.k-s{--c:var(--ok);--cbg:rgba(48,209,88,.16)}
+.k-p{--c:var(--warn);--cbg:rgba(255,159,10,.16)}
+.k-n{--c:var(--bad);--cbg:rgba(255,69,58,.16)}
+.v-pc .k-s{--cbg:#e8f5ec}.v-pc .k-p{--cbg:#fdf0e1}.v-pc .k-n{--cbg:#fde8ea}
+.c{color:var(--c)}
+.mut{color:var(--mut)}
+.num{font-weight:700;letter-spacing:-.03em}
+.alerta{background:var(--cbg);color:var(--c);border-radius:14px;padding:14px 20px;font-weight:600;font-size:17px;line-height:24px}
 
-  /* MAIN GRID */
-  .main{flex:1;display:grid;grid-template-columns:300px 1fr 260px;grid-template-rows:1.1fr 1.1fr;gap:1px;background:var(--gold30);overflow:hidden}
-  .panel{background:var(--navy2);padding:20px 24px;display:flex;flex-direction:column;overflow:hidden}
-  .panel-lbl{font-size:8px;letter-spacing:0.26em;text-transform:uppercase;color:var(--gold2);font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
-  .panel-lbl::after{content:'';flex:1;height:1px;background:var(--gold30)}
+/* ---------- selector de vista ---------- */
+#sw{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;gap:2px;padding:4px;border-radius:980px;background:rgba(120,120,128,.28);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:opacity .4s}
+#sw button{padding:7px 16px;border-radius:980px;font-size:14px;font-weight:600;color:var(--ink)}
+#sw button.on{background:#0071e3;color:#fff}
+#sw.hide{opacity:0;pointer-events:none}
+body.tv-mode #sw button{font-size:22px;padding:10px 26px}
 
-  /* SEMÁFORO */
-  .panel-sem{grid-column:1;grid-row:1;align-items:center;justify-content:center;position:relative}
-  @keyframes semFlash{0%,100%{opacity:1;transform:scale(1)}15%{opacity:.3;transform:scale(1.02)}30%{opacity:1;transform:scale(1)}45%{opacity:.3;transform:scale(1.02)}60%{opacity:1;transform:scale(1)}75%{opacity:.5;transform:scale(1.01)}90%{opacity:1}}
-  .sem-flash{animation:semFlash 1.8s ease-in-out}
-  .sem-change-alert{position:absolute;top:8px;right:8px;background:var(--gold);color:#000;font-size:8px;font-weight:800;padding:3px 8px;letter-spacing:.1em;text-transform:uppercase;border-radius:2px;opacity:0;transition:opacity 0.5s}
-  .sem-change-alert.visible{opacity:1}
-  .sem-lights{display:flex;gap:10px;margin-bottom:14px}
-  .sem-dot{width:16px;height:16px;border-radius:50%;opacity:0.2;transition:opacity 0.5s}
-  .sem-dot.r{background:#C0392B}.sem-dot.y{background:#E8A020}.sem-dot.g{background:#27AE60}
-  .sem-dot.active{opacity:1;animation:semPulse 1.8s ease-in-out infinite}
-  @keyframes semPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
-  .sem-emoji{font-size:28px;margin-bottom:8px}
-  .sem-decision{font-family:'Figtree',sans-serif;font-size:56px;font-weight:900;line-height:1;letter-spacing:-0.02em;margin-bottom:6px;white-space:nowrap;overflow:hidden;width:100%;text-align:center}
-  .sem-razon{font-size:11px;color:rgba(255,255,255,0.85);text-align:center;line-height:1.5;max-width:240px}
-  .sem-confort{margin-top:14px;display:flex;align-items:baseline;gap:4px}
-  .comfort-bar-wrap{width:150px;height:7px;background:rgba(255,255,255,0.1);border-radius:4px;margin-top:10px;overflow:hidden}
-  .comfort-bar-fill{height:100%;border-radius:4px;transition:width 1s ease,background 1s ease}
-  .sem-num{font-family:'Figtree',sans-serif;font-size:44px;font-weight:900;color:var(--gold);line-height:1}
-  .sem-lbl{font-size:10px;color:rgba(255,255,255,0.85);letter-spacing:0.12em;text-transform:uppercase;font-weight:600}
-  .sem-cdesc{margin-top:6px;font-size:11px;font-weight:700;color:rgba(255,255,255,0.85);letter-spacing:0.12em;text-transform:uppercase}
-  .sem-fib{margin-top:10px;font-size:10px;color:rgba(255,255,255,0.85);letter-spacing:0.12em;text-transform:uppercase}
+/* ---------- PC ---------- */
+.v-pc nav{border-bottom:1px solid var(--line);height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 max(24px,calc((100% - 1200px)/2))}
+.v-pc nav .l{display:flex;align-items:center;gap:36px}
+.v-pc nav b{font-size:19px;letter-spacing:-.01em}
+.v-pc nav a{color:var(--mut);font-size:15px;font-weight:500}
+.v-pc nav a:hover{color:var(--ink)}
+.v-pc .hero{padding:88px 24px 64px;text-align:center}
+.v-pc .hero .eb{font-size:15px;font-weight:500;color:var(--mut)}
+.v-pc .hero h1{font-size:clamp(40px,6vw,72px);line-height:1.06;font-weight:700;letter-spacing:-.025em;margin-top:16px}
+.v-pc .hero p{margin:20px auto 0;max-width:660px;font-size:21px;line-height:30px;color:var(--mut)}
+.v-pc .pill{display:inline-flex;align-items:center;gap:10px;margin-top:28px;background:var(--cbg);color:var(--c);border-radius:980px;padding:10px 22px;font-size:17px;font-weight:600;text-transform:uppercase}
+.v-pc .pill i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.v-pc .cta{margin-top:28px;display:flex;justify-content:center;align-items:center;gap:28px;flex-wrap:wrap}
+.v-pc .btn{background:#0071e3;color:#fff;border-radius:980px;padding:12px 26px;font-size:17px;font-weight:500}
+.v-pc .sol{margin-top:20px;font-size:15px;color:var(--mut)}
+.v-pc .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+.v-pc .bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.v-pc .card{background:var(--card);border-radius:22px;padding:28px;min-height:230px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow)}
+.v-pc .card h3{font-size:15px;font-weight:600;color:var(--mut)}
+.v-pc .card .sub{font-size:17px;line-height:24px;color:var(--mut)}
+.v-pc .dark{background:var(--dark);color:var(--darkink)}
+.v-pc .dark h3,.v-pc .dark .sub{color:var(--darkmut)}
+.v-pc .dark a{color:#2997ff}
+.v-pc .sec{padding:56px 0 8px}
+.v-pc .sec h2{font-size:32px;line-height:38px;font-weight:600;letter-spacing:-.01em}
+.v-pc .sec .lead{margin:8px 0 24px;font-size:17px;color:var(--mut)}
+.v-pc .days{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px}
+.v-pc .day{background:var(--card);border-radius:14px;padding:18px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.v-pc .day .n{font-size:15px;font-weight:600}
+.v-pc .day .e{font-size:15px;font-weight:600;color:var(--c)}
+.v-pc .day .b{font-size:28px;line-height:30px;font-weight:700;letter-spacing:-.01em}
+.v-pc .day .b small{font-size:15px;font-weight:500;color:var(--mut)}
+.v-pc .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:40px}
+.v-pc .two .card{min-height:0;gap:14px}
+.v-pc .trend{display:flex;gap:10px;margin-top:6px}
+.v-pc .trend div{flex:1;text-align:center;font-size:13px;color:var(--mut)}
+.v-pc .trend i{display:block;height:10px;border-radius:980px;background:var(--c);margin-bottom:8px}
+.v-pc footer{border-top:1px solid var(--line);margin-top:56px;padding:24px;text-align:center;font-size:13px;color:var(--mut)}
+@media(max-width:1000px){.v-pc .bento{grid-template-columns:repeat(2,minmax(0,1fr))}.v-pc .bento .card{grid-column:auto!important}.v-pc .days{grid-template-columns:repeat(4,minmax(0,1fr))}.v-pc .two{grid-template-columns:1fr}.v-pc nav .l a{display:none}}
 
-  /* CONDICIONES */
-  .panel-cond{grid-column:2;grid-row:1}
-  .cond-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1}
-  .ccard{background:var(--white10);border:1px solid var(--white10);border-top:3px solid var(--gold30);padding:14px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .ccard.hi{border-top-color:var(--gold);background:var(--gold10)}
-  .ccard-icon{font-size:22px;margin-bottom:6px}
-  .ccard-lbl{font-size:7px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(255,255,255,0.7);font-weight:700;margin-bottom:4px}
-  .ccard-val{font-family:'Figtree',sans-serif;font-size:32px;font-weight:700;color:var(--white);line-height:1}
-  .ccard-sub{font-size:11px;color:var(--white60);font-weight:600;margin-top:3px}
-  .ccard-det{font-size:9px;color:var(--white30);margin-top:2px}
-  .stats-bar{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px;flex:1}
-  .sbar{background:var(--white10);padding:10px 6px;text-align:center;border-top:2px solid var(--gold30);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
-  .sbar-icon{font-size:20px;margin-bottom:3px}
-  .sbar-lbl{font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.7);font-weight:700;margin-bottom:2px}
-  .sbar-val{font-family:'Figtree',sans-serif;font-size:26px;font-weight:700;color:var(--white)}
-  .sbar-sub{font-size:11px;color:rgba(255,255,255,0.75);margin-top:2px;font-weight:600}
+/* ---------- TABLET ---------- */
+.v-tablet{height:100dvh;padding:24px 28px;display:flex;flex-direction:column;gap:18px;overflow:hidden}
+.v-tablet header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-shrink:0}
+.v-tablet header .t{display:flex;align-items:baseline;gap:14px;min-width:0}
+.v-tablet header b{font-size:28px;letter-spacing:-.01em}
+.v-tablet header span{font-size:15px;color:var(--mut)}
+.v-tablet .tabs{display:flex;background:var(--card);border-radius:980px;padding:4px;gap:2px}
+.v-tablet .tabs button,.v-tablet .tabs a{padding:9px 22px;border-radius:980px;font-size:15px;font-weight:500;color:var(--ink);white-space:nowrap}
+.v-tablet .tabs .on{background:#0071e3;color:#fff;font-weight:600}
+.v-tablet main{flex:1;min-height:0;display:flex;gap:18px}
+.v-tablet .col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.v-tablet .card{background:var(--card);border-radius:28px;padding:26px;display:flex;flex-direction:column;justify-content:space-between;min-height:0;min-width:0}
+.v-tablet .card h3{font-size:15px;font-weight:600;color:var(--mut)}
+.v-tablet .card .sub{font-size:17px;line-height:24px;color:var(--mut)}
+.v-tablet .big{font-size:104px;line-height:96px}
+.v-tablet .big.long{font-size:68px;line-height:72px}
+.v-tablet .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.v-tablet .btn{display:inline-block;background:#0071e3;color:#fff;border-radius:980px;padding:12px 24px;font-size:17px;font-weight:500}
+.v-tablet .strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;flex:1;min-height:0}
+.v-tablet .strip div{display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-width:0;font-size:15px}
+.v-tablet .strip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.v-tablet .strip b{font-size:21px}
+.v-tablet .strip small{font-size:13px;color:var(--mut)}
+.v-tablet .dgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;flex:1;min-height:0}
+.v-tablet .dgrid .card{padding:18px;gap:6px}
+.v-tablet .dgrid .n{font-size:17px;font-weight:600}
+.v-tablet .dgrid .e{font-size:15px;font-weight:600;color:var(--c)}
+.v-tablet .dgrid .b{font-size:40px;line-height:40px;font-weight:700;letter-spacing:-.02em}
+@media(max-aspect-ratio:1/1){.v-tablet{height:auto;min-height:100dvh;overflow:visible}.v-tablet main{flex-direction:column}.v-tablet main>.col{width:100%!important}.v-tablet .dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.v-tablet .strip{min-height:150px}}
 
-  /* SOL + GASOIL */
-  .panel-sol{grid-column:3;grid-row:1;background:var(--navy3);overflow:hidden}
-  .sol-item{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--white10)}
-  .sol-item:last-of-type{border-bottom:none}
-  .sol-lbl{font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:rgba(255,255,255,0.75);font-weight:700}
-  .sol-val{font-family:'Figtree',sans-serif;font-size:17px;font-weight:700;color:var(--gold)}
-  .sol-val.alert{color:#FCA5A5}
-  .gasoil-block{margin-top:4px;background:var(--white10);border:1px solid var(--gold30);padding:6px 8px;text-align:center}
-  .gasoil-lbl{font-size:8px;letter-spacing:0.16em;text-transform:uppercase;color:var(--gold2);font-weight:700;margin-bottom:5px}
-  .gasoil-price{font-family:'Figtree',sans-serif;font-size:18px;font-weight:700;color:var(--white);line-height:1}
-  .gasoil-var{font-size:12px;font-weight:700;margin-top:4px;color:var(--gold)}
-
-  /* FORECAST */
-  .panel-fc{grid-column:1/3;grid-row:2;display:flex;flex-direction:row;gap:0;overflow:hidden;align-items:stretch}
-  .fc-grid-wrap{flex:4;display:flex;flex-direction:column;padding:14px 14px;min-width:0;overflow:hidden}
-  .fc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;flex:1}
-  .ais-col{flex:1;border-left:2px solid var(--gold30);display:flex;flex-direction:column;background:var(--navy3);overflow:hidden;min-height:0}
-  .ais-col-block{background:var(--navy3);padding:10px 12px;flex:1;display:flex;flex-direction:column;justify-content:center;border-bottom:2px solid var(--gold);position:relative;overflow:hidden;min-height:0}
-  .ais-col-block:last-child{border-bottom:none}
-  .ais-col-lbl{font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--white60);font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:4px}
-  .ais-col-block::before{content:'';position:absolute;top:0;left:12px;right:12px;height:2px;background:linear-gradient(90deg,var(--gold),transparent)}
-  .ais-live-dot-s{width:5px;height:5px;border-radius:50%;background:#27AE60;animation:aisDs 1.5s ease-in-out infinite;display:inline-block;vertical-align:middle}
-  @keyframes aisDs{0%,100%{opacity:1}50%{opacity:.3}}
-  .ais-col-num{font-family:'Figtree',sans-serif;font-size:36px;font-weight:700;color:var(--gold);line-height:1;margin-bottom:4px}
-  .ais-col-sub{font-size:10px;color:var(--white60);line-height:1.4;font-weight:500}
-  .ais-col-ocup{display:inline-block;font-size:9px;font-weight:700;padding:3px 9px;border-radius:99px;margin-top:5px}
-  .fcard{background:var(--white10);border:1px solid var(--white10);border-top:3px solid transparent;padding:12px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
-  .fcard.best{background:rgba(201,168,76,0.12);border-color:var(--gold30);border-top-color:var(--gold)}
-  .fcard.best::before{content:'⭐';position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:13px}
-  .fc-day{font-size:8px;letter-spacing:0.14em;text-transform:uppercase;color:rgba(255,255,255,0.7);font-weight:700}
-  .fc-date{font-family:'Figtree',sans-serif;font-size:15px;font-weight:700;color:var(--white)}
-  .fc-icon{font-size:20px}
-  .fc-bft{font-family:'Figtree',sans-serif;font-size:18px;font-weight:700;color:var(--gold)}
-  .fc-dir{font-size:10px;font-weight:600;color:var(--white60)}
-  .fc-compass{width:32px;height:32px;border-radius:50%;border:2px solid rgba(201,168,76,.4);position:relative;display:flex;align-items:center;justify-content:center;margin:3px auto;background:rgba(255,255,255,.05)}
-  .fc-compass-n{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:8px;font-weight:800;color:var(--gold);line-height:1}
-  .fc-compass-arr{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:14px solid var(--gold);transform-origin:50% 75%;transition:transform .5s ease}
-  .fc-temp{font-size:10px;color:var(--white30)}
-  .tend-bar{margin-top:8px;background:rgba(0,0,0,0.2);border-left:3px solid var(--gold);padding:9px 12px;font-size:11px;color:rgba(255,255,255,0.85);line-height:1.5;flex-shrink:0}
-  .tend-bar strong{color:var(--gold)}
-
-  /* FORECAST 15 DÍAS — dos niveles */
-  .fc-subrow-lbl{font-size:7px;letter-spacing:.16em;text-transform:uppercase;color:var(--white60);font-weight:700;margin:6px 0 3px;display:flex;align-items:center;gap:6px}
-  .fc-subrow-lbl::after{content:'';flex:1;height:1px;background:var(--white10)}
-  .fc-subrow-lbl.mini{color:var(--gold2)}
-  .fc-grid-full{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-  .fc-grid-full .fcard{padding:8px 4px;gap:2px}
-  .fc-grid-full .fc-day{font-size:7px}
-  .fc-grid-full .fc-date{font-size:12px}
-  .fc-grid-full .fc-icon{font-size:16px}
-  .fc-grid-full .fc-bft{font-size:14px}
-  .fc-grid-full .fc-dir{font-size:8px}
-  .fc-grid-full .fc-compass{width:24px;height:24px;margin:2px auto}
-  .fc-grid-full .fc-compass-arr{border-left-width:3px;border-right-width:3px;border-bottom-width:11px}
-  .fc-grid-full .fc-compass-n{font-size:6px}
-  .fc-grid-full .fc-temp{font-size:8px}
-  .fc-extra{font-size:7.5px;color:var(--white60);margin-top:1px;line-height:1.3}
-  .fc-grid-mini{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
-  .fcard-mini{background:rgba(255,255,255,0.03);border:1px dashed var(--white30);padding:6px 2px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;opacity:0.82}
-  .fcard-mini .m-day{font-size:6.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--white60);font-weight:700}
-  .fcard-mini .m-icon{font-size:13px;margin:1px 0}
-  .fcard-mini .m-bft{font-family:'Figtree',sans-serif;font-size:12px;font-weight:700}
-  .fcard-mini .m-dir{font-size:7px;color:var(--white30)}
-  .tend-contrast{margin-top:4px;background:rgba(39,174,96,0.08);border-left:3px solid #27AE60;padding:7px 12px;font-size:10px;color:rgba(255,255,255,0.85);line-height:1.45;flex-shrink:0;display:flex;align-items:center;gap:6px}
-  .tend-contrast .live-dot-c{width:5px;height:5px;border-radius:50%;background:#27AE60;animation:aisDs 1.5s ease-in-out infinite;flex-shrink:0}
-  .tend-contrast strong{color:#27AE60}
-
-  /* CALA + TRAVESÍA */
-  .panel-cala{grid-column:3;grid-row:2;background:var(--navy3)}
-  .cala-nombre{font-family:'Figtree',sans-serif;font-size:16px;font-weight:700;color:var(--gold);margin-bottom:6px}
-  .cala-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--white10);font-size:9px}
-  .cala-row:last-of-type{border-bottom:none}
-  .cala-row-lbl{color:rgba(255,255,255,0.7);font-weight:500}
-  .cala-row-val{color:var(--white);font-weight:700;text-align:right;max-width:150px}
-  .trav-block{margin-top:4px;background:var(--white10);border:1px solid var(--gold30);padding:7px}
-  .trav-lbl{font-size:8px;letter-spacing:0.16em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:4px}
-  .trav-nombre{font-family:'Figtree',sans-serif;font-size:16px;font-weight:700;color:var(--white)}
-  .trav-coste{font-family:'Figtree',sans-serif;font-size:16px;font-weight:700;color:var(--gold2);margin-top:2px}
-  .trav-razon{font-size:8px;color:rgba(255,255,255,0.75);margin-top:2px;line-height:1.2}
-
-  /* BRÚJULA VIENTO */
-  .wind-compass{display:flex;align-items:center;justify-content:center;margin:4px 0 2px}
-  .compass-ring{width:38px;height:38px;border-radius:50%;border:2px solid var(--gold30);position:relative;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.04)}
-  .compass-n{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:7px;font-weight:800;color:var(--gold);letter-spacing:0;line-height:1}
-  .compass-arrow{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:16px solid var(--gold);transform-origin:50% 75%;transition:transform 1s ease}
-
-  /* CALA DESTACADA */
-  .cala-destino-badge{font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:6px}
-  .cala-destino-badge::before{content:'';flex:1;height:1px;background:var(--gold30)}
-  .cala-destino-badge::after{content:'';flex:1;height:1px;background:var(--gold30)}
-  .cala-nombre-big{font-family:'Figtree',sans-serif;font-size:20px;font-weight:800;color:var(--gold);margin-bottom:4px;line-height:1.1;text-shadow:0 0 20px rgba(201,168,76,.3)}
-  .cala-ocupacion-pill{display:inline-block;font-size:8px;font-weight:700;padding:2px 8px;border-radius:99px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
-  .ocup-baja{background:rgba(39,174,96,.2);color:#27AE60;border:1px solid rgba(39,174,96,.4)}
-  .ocup-media{background:rgba(232,160,32,.2);color:#E8A020;border:1px solid rgba(232,160,32,.4)}
-  .ocup-alta{background:rgba(192,57,43,.2);color:#C0392B;border:1px solid rgba(192,57,43,.4)}
-
-  /* TICKER */
-  .ticker{background:var(--gold);color:var(--navy2);padding:5px 0;overflow:hidden;flex-shrink:0}
-  .ticker-inner{display:flex;white-space:nowrap;animation:tick 50s linear infinite}
-  .ticker-item{font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;padding:0 36px}
-  .ticker-sep{opacity:0.4}
-  @keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
-  .pulse{animation:pulse 1s infinite}
-
-  /* 15 días completos, escalados a la pantalla */
-  .panel-fc .fc-grid-wrap{--u:clamp(6.5px,min(.38vw,.76vh),14px)}
-  .fc-grid-full{grid-template-columns:repeat(8,1fr);gap:calc(var(--u)*.5)}
-  .fc-grid-full .fcard{padding:calc(var(--u)*.7) calc(var(--u)*.3);gap:calc(var(--u)*.15)}
-  .fc-grid-full .fcard.best::before{display:none}
-  .fc-grid-full .fc-day{font-size:calc(var(--u)*.95)}
-  .fc-grid-full .fc-date{font-size:calc(var(--u)*1.7)}
-  .fc-grid-full .fc-icon{font-size:calc(var(--u)*2.3)}
-  .fc-grid-full .fc-bft{font-size:calc(var(--u)*1.9)}
-  .fc-grid-full .fc-dir{font-size:calc(var(--u)*1.1)}
-  .fc-grid-full .fc-compass{width:calc(var(--u)*3);height:calc(var(--u)*3);margin:calc(var(--u)*.2) auto}
-  .fc-grid-full .fc-compass-n{font-size:calc(var(--u)*.7)}
-  .fc-grid-full .fc-compass-arr{border-left-width:calc(var(--u)*.4);border-right-width:calc(var(--u)*.4);border-bottom-width:calc(var(--u)*1.2)}
-  .fc-grid-full .fc-extra{font-size:calc(var(--u)*1.05)}
-  .fc-subrow-lbl.mini,#fc-grid-mini{display:none}
+@media(max-width:700px){.v-tablet{padding:16px;overflow-x:hidden}.v-tablet header{flex-wrap:wrap}.v-tablet .tabs{width:100%;overflow-x:auto}.v-tablet .tabs button,.v-tablet .tabs a{padding:8px 14px;flex:1;text-align:center}.v-tablet .num{font-size:44px!important;line-height:48px!important}.v-tablet .num.big{font-size:52px!important;line-height:56px!important}.v-tablet .card{padding:18px;border-radius:22px;gap:8px}.v-tablet .strip{gap:2px}.v-tablet .strip b{font-size:17px}.v-tablet .strip small{font-size:11px}.v-tablet .dgrid .b{font-size:32px}}
+/* ---------- TV ---------- */
+body.tv-mode{overflow:hidden;background:#000}
+.v-tv{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;padding:64px 96px;display:flex;flex-direction:column;justify-content:space-between;background:#000}
+.v-tv header{display:flex;justify-content:space-between;align-items:baseline}
+.v-tv header b{font-size:40px;letter-spacing:-.01em}
+.v-tv header span{font-size:32px;font-weight:500;color:var(--mut)}
+.v-tv .eb{font-size:32px;font-weight:600;color:var(--c);text-transform:uppercase}
+.v-tv h1{font-size:120px;line-height:124px;font-weight:700;letter-spacing:-.03em;margin-top:8px}
+.v-tv h2{font-size:84px;line-height:90px;font-weight:700;letter-spacing:-.025em}
+.v-tv .lead{font-size:36px;line-height:46px;color:var(--mut);max-width:1500px;margin-top:10px}
+.v-tv .m4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.v-tv .m{background:var(--card);border-radius:32px;padding:26px 36px}
+.v-tv .m h3{font-size:30px;font-weight:600;color:var(--mut)}
+.v-tv .m .v{font-size:104px;line-height:108px;margin-top:4px}
+.v-tv .m .v small{font-size:38px;font-weight:600;margin-left:10px;letter-spacing:0}
+.v-tv .m p{font-size:30px;color:var(--mut);margin-top:2px}
+.v-tv .d5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}
+.v-tv .d8{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.v-tv .d5>div{border-top:4px solid var(--c);padding-top:16px}
+.v-tv .d5 .n,.v-tv .d8 .n{font-size:34px;font-weight:600}
+.v-tv .d5 .e,.v-tv .d8 .e{font-size:30px;font-weight:600;color:var(--c);margin-top:2px}
+.v-tv .d5 .s{font-size:30px;color:var(--mut);margin-top:2px}
+.v-tv .d8>div{background:var(--card);border-radius:28px;padding:22px 28px;border-top:6px solid var(--c)}
+.v-tv .d8 .b{font-size:64px;line-height:68px;font-weight:700;margin-top:6px}
+.v-tv .d8 .s{font-size:28px;color:var(--mut)}
+.v-tv .t7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:16px}
+.v-tv .t7>div{text-align:center;font-size:26px;color:var(--mut)}
+.v-tv .t7 i{display:block;height:14px;border-radius:980px;background:var(--c);margin-bottom:10px}
+.v-tv .cala{display:grid;grid-template-columns:1.3fr 1fr;gap:24px}
+.v-tv .cala .m{min-height:300px}
+.v-tv .cala .v{font-size:92px;line-height:96px}
+.v-tv .dots{display:flex;justify-content:center;align-items:center;gap:14px}
+.v-tv .dots i{width:12px;height:12px;border-radius:50%;background:#6e6e73;display:block}
+.v-tv .dots i.on{width:32px;border-radius:980px;background:#f5f5f7}
+.v-tv .dots span{font-size:24px;color:var(--mut);margin-left:16px}
+.v-tv .alerta{font-size:32px;line-height:42px;padding:18px 32px;border-radius:22px}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.tgrid .card p{font-size:15px;line-height:22px;color:var(--mut);margin-top:6px}
+.tgrid .card p b{color:var(--ink);font-weight:600}
+.v-tablet .mgrid{gap:14px}
+.v-tablet .mwrap{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.v-pc .mgrid .card{min-height:170px}
+.dx{font-size:13px;line-height:18px;color:var(--mut)}
+@media(max-width:1000px){.v-pc .mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.tgrid{grid-template-columns:1fr}}
+@media(max-width:700px){.v-tablet .mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.v-tablet .mgrid .card{min-height:140px}}
+.v-tv .mtv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:20px;margin-bottom:0}
+.v-tv .mtv .m{padding:16px 20px}
+.v-tv .mtv .m .v{font-size:56px;line-height:60px}
+.v-tv .ttv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.v-tv .ttv .m p{font-size:24px;line-height:32px}
+.v-tv .dx{font-size:22px;line-height:28px}
 </style>
 </head>
 <body>
-
-<div class="topbar">
-  <div class="topbar-left">
-    <img src="logo-mark.png?v=2" alt="HALCÓN" style="height:36px;width:auto;flex-shrink:0">
-    <div>
-      <div class="brand">HALCÓN</div>
-      <div class="brand-sub">Puerto de Andratx · Amarre 263</div>
-    </div>
-    <div class="divider-v"></div>
-    <button onclick="if(!document.fullscreenElement){document.documentElement.requestFullscreen();this.textContent='✕';}else{document.exitFullscreen();this.textContent='⛶';}" title="Pantalla completa" style="background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.35);color:#C9A84C;font-size:18px;width:36px;height:36px;border-radius:4px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center">⛶</button>
-    <div>
-      <div class="brand-sub">Parte Marítimo Resumido para TV & PC</div>
-    </div>
-  </div>
-  <div class="topbar-center" id="parte-num">CARGANDO PARTE...</div>
-  <div class="topbar-right">
-    <a href="halcon_historico.html" style="white-space:nowrap;padding:5px 12px;border:1px solid rgba(255,255,255,.35);border-radius:999px;color:#fff;font-size:12px;font-weight:600;text-decoration:none">📊 Histórico</a>
-    <div>
-      <div class="countdown" id="countdown-lbl">↻ 5:00</div>
-    </div>
-    <div class="live-badge">● EN VIVO</div>
-  </div>
-</div>
-
-<div class="main">
-
-  <!-- SEMÁFORO -->
-  <div class="panel panel-sem" id="panel-sem">
-    <div class="sem-change-alert" id="sem-change-alert">🔔 CAMBIO</div>
-    <div class="sem-lights">
-      <div class="sem-dot r" id="dot-r"></div>
-      <div class="sem-dot y" id="dot-y"></div>
-      <div class="sem-dot g" id="dot-g"></div>
-    </div>
-
-    <div class="sem-decision" id="sem-decision">—</div>
-    <div class="sem-razon" id="sem-razon">Cargando datos...</div>
-    <div class="sem-confort">
-      <div class="sem-num" id="sem-confort">—</div>
-      <div class="sem-lbl">/10<br>confort</div>
-    </div>
-    <div class="sem-cdesc" id="sem-confort-desc"></div>
-    <div class="comfort-bar-wrap"><div class="comfort-bar-fill" id="comfort-bar"></div></div>
-    <div class="sem-fib" id="sem-fib">🎯 —% fiabilidad</div>
-  </div>
-
-  <!-- CONDICIONES -->
-  <div class="panel panel-cond">
-    <div class="panel-lbl">i. Condiciones meteorológicas</div>
-    <div class="cond-grid">
-      <div class="ccard hi">
-        <div class="wind-compass">
-          <div class="compass-ring">
-            <div class="compass-n">N</div>
-            <div class="compass-arrow" id="wind-arrow"></div>
-          </div>
-        </div>
-        <div class="ccard-lbl">Viento</div>
-        <div class="ccard-val" id="viento-bft">—</div>
-        <div class="ccard-sub" id="viento-dir">Bft</div>
-        <div class="ccard-det" id="viento-kmh">— km/h</div>
-      </div>
-      <div class="ccard">
-        <div class="ccard-icon">💨</div>
-        <div class="ccard-lbl">Ráfagas</div>
-        <div class="ccard-val" id="gust-bft">—</div>
-        <div class="ccard-sub">Bft máx</div>
-        <div class="ccard-det" id="gust-kmh">— km/h</div>
-      </div>
-      <div class="ccard hi">
-        <div class="ccard-icon">🌊</div>
-        <div class="ccard-lbl">Olas</div>
-        <div class="ccard-val" id="olas-m">—</div>
-        <div class="ccard-sub">metros</div>
-        <div class="ccard-det" id="olas-per">Período —s</div>
-      </div>
-      <div class="ccard">
-        <div class="ccard-icon">🌡️</div>
-        <div class="ccard-lbl">Temperatura</div>
-        <div class="ccard-val" id="temp-c">—</div>
-        <div class="ccard-sub">°C aire</div>
-        <div class="ccard-det" id="agua-c">Agua —°C</div>
-      </div>
-    </div>
-    <div class="stats-bar">
-      <div class="sbar"><div class="sbar-icon">🤚</div><div class="sbar-lbl">Sensación</div><div class="sbar-val" id="feels">—</div><div class="sbar-sub">°C</div></div>
-      <div class="sbar"><div class="sbar-icon">💧</div><div class="sbar-lbl">Lluvia</div><div class="sbar-val" id="lluvia">—</div><div class="sbar-sub">%</div></div>
-      <div class="sbar"><div class="sbar-icon">🔵</div><div class="sbar-lbl">Presión</div><div class="sbar-val" id="presion" style="display:flex;align-items:baseline;gap:4px"><span id="presion-val">—</span><span id="presion-flecha" style="font-size:14px">→</span></div><div class="sbar-sub" id="presion-interp" style="font-size:9px;margin-top:2px">hPa</div></div>
-      <div class="sbar"><div class="sbar-icon">👁️</div><div class="sbar-lbl">Visib.</div><div class="sbar-val" id="visib">—</div><div class="sbar-sub">km</div></div>
-      <div class="sbar"><div class="sbar-icon">☀️</div><div class="sbar-lbl">UV</div><div class="sbar-val" id="uv-idx" style="">—</div><div class="sbar-sub" id="uv-desc">—</div></div>
-      <div class="sbar"><div class="sbar-icon">🌀</div><div class="sbar-lbl">Corriente</div><div class="sbar-val" id="curr-kn">—</div><div class="sbar-sub" id="curr-dir">kn</div></div>
-    </div>
-  </div>
-
-  <!-- SOL + GASOIL -->
-  <div class="panel panel-sol">
-    <div class="panel-lbl">⏱ Ventana · Sol</div>
-    <div class="sol-item"><div class="sol-lbl">🌅 Amanecer</div><div class="sol-val" id="sunrise">—H</div></div>
-    <div class="sol-item"><div class="sol-lbl">⏰ Ventana inicio</div><div class="sol-val" id="vent-ini">—H</div></div>
-    <div class="sol-item"><div class="sol-lbl">⏰ Ventana fin</div><div class="sol-val" id="vent-fin">—H</div></div>
-    <div class="sol-item"><div class="sol-lbl">🌇 Puesta de sol</div><div class="sol-val" id="sunset">—H</div></div>
-    <div class="sol-item"><div class="sol-lbl">⚠️ Regreso antes de</div><div class="sol-val alert" id="regreso">—H</div></div>
-    <div class="gasoil-block">
-      <div class="gasoil-lbl">⛽ Gasoil · REPSOL Andratx</div>
-      <div class="gasoil-price" id="gasoil-price">— €/L</div>
-      <div class="gasoil-var" id="gasoil-var">— vs ayer</div>
-    </div>
-  </div>
-
-  <!-- FORECAST + AIS COL -->
-  <div class="panel panel-fc">
-    <div class="fc-grid-wrap">
-      <div class="panel-lbl">📅 Pronóstico extendido · 15 días</div>
-      <div class="fc-subrow-lbl">15 días · detalle completo · días 9-15 orientativos</div>
-      <div class="fc-grid-full" id="fc-grid"></div>
-      <div class="fc-subrow-lbl mini">8-15 días · tendencia orientativa</div>
-      <div class="fc-grid-mini" id="fc-grid-mini"></div>
-      <div class="tend-bar" id="tendencia">Cargando tendencia...</div>
-      <div class="tend-contrast" id="tend-contrast"><span class="live-dot-c"></span>Cargando contraste...</div>
-    </div>
-  </div>
-
-  <!-- CALA + TRAVESÍA -->
-  <div class="panel panel-cala" style="overflow-y:auto">
-    <div class="panel-lbl">⚓ Cala · Travesía</div>
-    <!-- ZONA ANDRATX — Nav y Fond en dos columnas -->
-    <div style="background:var(--white10);border:1px solid var(--gold30);padding:5px 8px;margin-bottom:8px">
-      <div style="font-size:7px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);font-weight:700;margin-bottom:5px;display:flex;align-items:center;gap:4px">
-        <span class="ais-live-dot-s"></span>Zona Andratx · 35km
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
-        <div style="text-align:center;padding:4px 0;border-right:1px solid rgba(201,168,76,.25)">
-          <div style="font-family:Figtree,sans-serif;font-size:22px;font-weight:700;color:#27AE60;line-height:1" id="ais-nav">—</div>
-          <div style="font-size:8px;font-weight:600;color:rgba(255,255,255,.3);margin-top:2px;text-transform:uppercase;letter-spacing:.1em">Navegando</div>
-        </div>
-        <div style="text-align:center;padding:4px 0">
-          <div style="font-family:Figtree,sans-serif;font-size:22px;font-weight:700;color:#E8A020;line-height:1" id="ais-fond">—</div>
-          <div style="font-size:8px;font-weight:600;color:rgba(255,255,255,.3);margin-top:2px;text-transform:uppercase;letter-spacing:.1em">Fondeados</div>
-        </div>
-      </div>
-    </div>
-    <div class="cala-destino-badge">🏖 DESTINO DEL DÍA</div>
-    <div style="font-family:Figtree,sans-serif;font-size:15px;font-weight:800;color:var(--gold);margin-bottom:4px;line-height:1.1" id="cala-nombre">—</div>
-    <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">
-      <div style="font-family:Figtree,sans-serif;font-size:22px;font-weight:700;color:var(--gold);line-height:1" id="ais-cala-n">—</div>
-      <div>
-        <div style="font-size:9px;color:rgba(255,255,255,.3)">barcos fondeados</div>
-        <div style="margin-top:2px"><div id="cala-ocup-pill" class="cala-ocupacion-pill ocup-baja">Ocupación —</div></div>
-      </div>
-    </div>
-    <div class="cala-row"><span class="cala-row-lbl">🧭 Protección</span><span class="cala-row-val" id="cala-prot">—</span></div>
-    <div class="cala-row"><span class="cala-row-lbl">🌊 Fondeo</span><span class="cala-row-val" id="cala-fondeo">—</span></div>
-    <div class="cala-row"><span class="cala-row-lbl">🍽️ Restaurante</span><span class="cala-row-val" id="cala-rest">—</span></div>
-    <div class="trav-block">
-      <div class="trav-lbl">🏝️ Travesía recomendada</div>
-      <div class="trav-nombre" id="trav-nombre">—</div>
-      <div class="trav-coste" id="trav-coste">— €</div>
-      <div class="trav-razon" id="trav-razon">—</div>
-    </div>
-  </div>
-
-</div>
-
-<!-- TICKER -->
-<div class="ticker">
-  <div class="ticker-inner" id="ticker">
-    <span class="ticker-item">🦅 HALCÓN · PARTE MARÍTIMO PREMIUM</span>
-    <span class="ticker-item ticker-sep">·</span>
-    <span class="ticker-item">📡 FUENTES: AEMET · WINDY · OWM · CMEMS · CLAUDE IA</span>
-    <span class="ticker-item ticker-sep">·</span>
-    <span class="ticker-item" id="tick1">⚓ PUERTO DE ANDRATX · AMARRE 263</span>
-    <span class="ticker-item ticker-sep">·</span>
-    <span class="ticker-item" id="tick2">🌬️ CARGANDO...</span>
-    <span class="ticker-item ticker-sep">·</span>
-    <span class="ticker-item" id="tick3">🌊 CARGANDO...</span>
-    <span class="ticker-item ticker-sep">·</span>
-    <span class="ticker-item" id="tick4">⛽ CARGANDO...</span>
-    <span class="ticker-item ticker-sep">·</span>
-    <span class="ticker-item" id="tick5">📅 CARGANDO...</span>
-    <span class="ticker-item ticker-sep">·</span>
-    <span class="ticker-item">🦅 HALCÓN · PARTE MARÍTIMO PREMIUM</span>
-    <span class="ticker-item ticker-sep">·</span>
-    <span class="ticker-item">📡 FUENTES: AEMET · WINDY · OWM · CMEMS · CLAUDE IA</span>
-    <span class="ticker-item ticker-sep">·</span>
-    <span class="ticker-item">⚓ PUERTO DE ANDRATX · AMARRE 263</span>
-    <span class="ticker-item ticker-sep">·</span>
-    <span class="ticker-item" id="tick2b">🌬️ CARGANDO...</span>
-    <span class="ticker-item ticker-sep">·</span>
-    <span class="ticker-item" id="tick3b">🌊 CARGANDO...</span>
-    <span class="ticker-item ticker-sep">·</span>
-    <span class="ticker-item" id="tick4b">⛽ CARGANDO...</span>
-    <span class="ticker-item ticker-sep">·</span>
-    <span class="ticker-item" id="tick5b">📅 CARGANDO...</span>
-    <span class="ticker-item ticker-sep">·</span>
-  </div>
+<div id="app"></div>
+<div id="sw" role="group" aria-label="Cambiar de vista">
+<button data-v="pc">PC</button><button data-v="tablet">Tablet</button><button data-v="tv">TV</button>
 </div>
 
 <script>
-
-// ── Dirección del viento: flecha hacia donde sopla ──
-const WIND_DEG={N:0,NNE:22,NE:45,ENE:67,E:90,ESE:112,SE:135,SSE:157,S:180,SSW:202,SW:225,WSW:247,W:270,WNW:292,NW:315,NNW:337,NNO:337,NO:315,ONO:292,O:270,OSO:247,SO:225,SSO:202};
-function fcWindDeg(dir){var k=String(dir||'').trim().toUpperCase();return (k in WIND_DEG)?(WIND_DEG[k]+180)%360:null;}
-function windChar(dir){var g=fcWindDeg(dir);if(g===null)return '';var a=['↑','↗','→','↘','↓','↙','←','↖'];return a[Math.round(g/45)%8];}
-function windCompass(dir,cls){var g=fcWindDeg(dir);if(g===null)return '';return '<div class="'+cls+'"><div class="'+cls+'-n">N</div><div class="'+cls+'-arr" style="transform:rotate('+g+'deg)"></div></div>';}
-// ── RELOJ ──────────────────────────────────────────────
-function updateClock() {
-  const now = new Date();
-  const h = String(now.getHours()).padStart(2,'0');
-  const m = String(now.getMinutes()).padStart(2,'0');
-  const fechaReal = now.toLocaleDateString('es-ES',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
-  const fechaCap = fechaReal.charAt(0).toUpperCase() + fechaReal.slice(1);
-  document.querySelector('.clock') && (document.querySelector('.clock').textContent = h+':'+m);
-  var parteNum = document.getElementById('parte-num');
-  if(parteNum) parteNum.textContent = fechaCap;
-  document.title = 'HALCÓN · ' + fechaCap;
+/* ============ utilidades ============ */
+var D=null, vista=null, tab='hoy', pantalla=0, rotTimer=null, swTimer=null;
+var DATA_URLS=['data.json','https://rafaelalonsolete-ops.github.io/halcon/data.json'];
+var DIRS={N:0,NNE:22.5,NE:45,ENE:67.5,E:90,ESE:112.5,SE:135,SSE:157.5,S:180,SSW:202.5,SW:225,WSW:247.5,W:270,WNW:292.5,NW:315,NNW:337.5,NNO:337.5,NO:315,ONO:292.5,O:270,OSO:247.5,SO:225,SSO:202.5};
+var NOMBRES={N:'Norte',NE:'Nordeste',E:'Este',SE:'Sudeste',S:'Sur',SW:'Suroeste',SO:'Suroeste',W:'Oeste',O:'Oeste',NW:'Noroeste',NO:'Noroeste',NNE:'Norte-nordeste',ENE:'Este-nordeste',ESE:'Este-sudeste',SSE:'Sur-sudeste',SSW:'Sur-suroeste',WSW:'Oeste-suroeste',WNW:'Oeste-noroeste',NNW:'Norte-noroeste'};
+var DIAS={LUN:'Lun',MAR:'Mar','MIÉ':'Mié',MIE:'Mié',JUE:'Jue',VIE:'Vie','SÁB':'Sáb',SAB:'Sáb',DOM:'Dom'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function g(k,def){var v=D[k];return (v===undefined||v===null||v==='')?(def===undefined?'—':def):v}
+function olas(v){var n=parseFloat(v);return isNaN(n)?'—':n.toFixed(1).replace('.',',')}
+function cut(t,n){t=String(t||'').trim();if(t.length<=n)return t;var s=t.slice(0,n);var p=Math.max(s.lastIndexOf('. '),s.lastIndexOf('; '));if(p>n*0.5)return s.slice(0,p+1);return s.slice(0,s.lastIndexOf(' '))+'…'}
+function cap(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)}
+function dirNombre(x){return NOMBRES[x]||x||'—'}
+function decKey(){
+  var t=String(D.decision||'').toUpperCase().replace(/[^A-Z]/g,'');
+  if(t.indexOf('NOSALIR')===0)return 'n'; if(t.indexOf('PRECAU')===0)return 'p'; if(t==='SALIR')return 's';
+  var s=String(D.semaforo||'').toUpperCase(); return s==='ROJO'?'n':(s==='AMARILLO'?'p':'s');
 }
-// ── COUNTDOWN REFRESH ──────────────────────────────────
-let countdownSecs = 300;
-function updateCountdown() {
-  countdownSecs--;
-  if (countdownSecs < 0) countdownSecs = 300;
-  const mm = String(Math.floor(countdownSecs / 60)).padStart(1,'0');
-  const ss = String(countdownSecs % 60).padStart(2,'0');
-  const el = document.getElementById('countdown-lbl');
-  if (el) el.textContent = '↻ ' + mm + ':' + ss;
+var DEC={s:{w:'Salir',h:'Hoy se puede salir.'},p:{w:'Precaución',h:'Hoy, con precaución.'},n:{w:'No salir',h:'Hoy mejor no salir.'}};
+function dayKey(i){var b=+D['forecast_day'+i+'_beaufort']||0,r=+D['forecast_day'+i+'_rafaga_bft']||b;if(b>=4)return 'n';if(b===3&&r>=4)return 'p';return 's'}
+function dayLbl(k){return DEC[k].w}
+function dayN(i){return i===1?'Hoy':(DIAS[String(D['forecast_day'+i+'_day']).toUpperCase()]||D['forecast_day'+i+'_day']||'—')}
+function dayF(i,f){return D['forecast_day'+i+'_'+f]}
+function presKey(){var f=String(D.presion_flecha||'');return f.indexOf('↑')>=0?'s':(f.indexOf('↓')>=0?'n':'p')}
+function compass(color,size){
+  var a=DIRS[String(D.viento_dir||'').toUpperCase()]; if(a===undefined)return '';
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 150 150" role="img" aria-label="Viento del '+esc(dirNombre(D.viento_dir))+'"><circle cx="75" cy="75" r="68" fill="none" stroke="'+color+'" stroke-opacity=".5" stroke-width="2"/><text x="75" y="24" text-anchor="middle" font-size="14" fill="currentColor" opacity=".6" font-family="Figtree,sans-serif">N</text><g style="transform:rotate('+a+'deg);transform-origin:75px 75px"><line x1="75" y1="40" x2="75" y2="108" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M62 96 L75 112 L88 96" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
 }
-setInterval(updateCountdown, 1000);
-
-// Añadir reloj al topbar
-const topbarRight = document.querySelector('.topbar-right');
-const clockEl = document.createElement('div');
-clockEl.className = 'clock';
-topbarRight.insertBefore(clockEl, topbarRight.firstChild);
-setInterval(updateClock, 1000);
-updateClock();
-
-// ── CARGAR DATOS ───────────────────────────────────────
-function setText(id, val) {
-  const el = document.getElementById(id);
-  if (el && val !== undefined && val !== null) el.textContent = val;
+function alertaHtml(){
+  if(String(D.alerta_activa).toLowerCase()!=='true')return '';
+  return '<div class="alerta k-p">Aviso '+esc(D.alerta_nivel||'')+': '+esc(D.alerta_fenomeno||'')+' '+esc(cut(D.alerta_descripcion,200))+'</div>';
 }
-function setStyle(id, prop, val) {
-  const el = document.getElementById(id);
-  if (el && val) el.style[prop] = val;
+function ventanaTxt(){return (D.ventana_inicio&&D.ventana_fin)?('Ventana recomendada '+D.ventana_inicio+' a '+D.ventana_fin):''}
+function solTxt(){return (D.sunrise_time?('Amanecer '+D.sunrise_time):'')+(D.sunset_time?' · Atardecer '+D.sunset_time:'')}
+function consulta(){var n=new Date();return 'Consultado a las '+('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2)}
+function viento(){return {bft:g('viento_bft'),dir:dirNombre(D.viento_dir),racha:D.wind_gust_kmh?('Rachas de '+Math.round(D.wind_gust_kmh/1.852)+' nudos'):''}}
+function dias8(i0,n){var a=[];for(var i=i0;i<i0+n;i++)a.push(i);return a}
+
+
+var CONF_COL=['#e74c3c','#e74c3c','#c0392b','#e67e22','#e67e22','#f39c12','#f1c40f','#2ecc71','#27ae60','#1abc9c','#16a085'];
+var CONF_DESC=['Peligroso','Muy malo','Malo','Limitado','Aceptable','Moderado','Bueno','Muy bueno','Excelente','Excepcional','Perfecto'];
+function vacio(x){return x===undefined||x===null||x===''}
+function dayExtra(i){
+  var p=[];
+  if(!vacio(dayF(i,'wind_dir')))p.push(esc(dayF(i,'wind_dir')));
+  if(!vacio(dayF(i,'temp')))p.push(esc(dayF(i,'temp'))+'°');
+  if(!vacio(dayF(i,'presion_hpa')))p.push(esc(dayF(i,'presion_hpa'))+' hPa '+esc(dayF(i,'presion_tendencia')||''));
+  if(!vacio(dayF(i,'lluvia_pct')))p.push('lluvia '+esc(dayF(i,'lluvia_pct'))+' %');
+  if(!vacio(dayF(i,'rafaga_bft')))p.push('rachas '+esc(dayF(i,'rafaga_bft'))+' Bft');
+  var ic=dayF(i,'icon');
+  return '<div class="dx">'+(ic?esc(ic)+' ':'')+p.join(' · ')+(dayF(i,'ventana')?'<br>'+esc(dayF(i,'ventana')):'')+'</div>';
 }
-
-function renderForecast(d) {
-  const grid = document.getElementById('fc-grid');
-  if (!grid) return;
-  grid.innerHTML = '';
-  var hoy = new Date();
-  for (let i = 1; i <= 15; i++) {
-    var bft5 = parseInt(d['forecast_day'+i+'_beaufort'])||0;
-    var isBest5 = i<=7 ? d['weekly_day'+i+'_class']==='best' : (bft5>0 && bft5<=1);
-    var cls5 = isBest5 ? 'fcard best' : 'fcard';
-    var bColor5 = bft5<=2?'#27AE60':bft5<=3?'#E8A020':'#C0392B';
-    var star5 = isBest5?'⭐ ':'';
-    var diaNav5=new Date(hoy);diaNav5.setDate(hoy.getDate()+i);
-    var diasES5=['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'];
-    var dayLbl5=d['forecast_day'+i+'_day']||diasES5[diaNav5.getDay()];
-    var dateLbl5=d['forecast_day'+i+'_date']||(diaNav5.getDate()+'/'+(diaNav5.getMonth()+1));
-    var presTend5 = d['forecast_day'+i+'_presion_tendencia']||'→';
-    grid.innerHTML += `
-      <div class="${cls5}" style="border-top-color:${bColor5}">
-        <div class="fc-day">${star5}${dayLbl5}</div>
-        <div class="fc-date">${dateLbl5}</div>
-        <div class="fc-icon" style="margin:2px 0">${d['forecast_day'+i+'_icon']||'☀️'}</div>
-        <div class="fc-bft" style="color:${bColor5}">${d['forecast_day'+i+'_beaufort']||'—'} Bft</div>
-        ${windCompass(d['forecast_day'+i+'_wind_dir'],'fc-compass')}<div class="fc-dir">${d['forecast_day'+i+'_wind_dir']||''} · ${d['forecast_day'+i+'_temp']||'—'}°C</div>
-        <div class="fc-extra">🌊 ${d['forecast_day'+i+'_olas_m']!=null?vOlas(d['forecast_day'+i+'_olas_m']):'—'}m</div>
-        <div class="fc-extra">🔵 <span style="color:${presTend5.indexOf('↑')>-1?'#27AE60':presTend5.indexOf('↓')>-1?'#E74C3C':'#E8A020'};font-weight:700">${d['forecast_day'+i+'_presion_hpa']||'—'} ${presTend5}</span></div>
-      </div>`;
-  }
+function masCards(){
+  var c=Math.max(0,Math.min(10,Math.round(parseFloat(D.confort_10)||0))), a=[];
+  var kc=c>=7?'s':(c>=4?'p':'n');
+  a.push({t:'Índice de confort',v:'<span style="color:'+CONF_COL[c]+'">'+c+'</span>',u:'/10',s:CONF_DESC[c]+(D.confianza_texto?' · '+esc(D.confianza_texto):''),k:kc});
+  a.push({t:'Fiabilidad del parte',v:esc(g('fiabilidad_pct')),u:'%',s:esc(g('confianza_texto',''))});
+  a.push({t:'Lluvia',v:esc(g('lluvia_pct')),u:'%',s:esc(g('lluvia_descripcion',''))});
+  a.push({t:'Visibilidad',v:esc(g('visibility_km')),u:'km',s:''});
+  var cor=D.sea_current_knots;
+  a.push({t:'Corriente',v:vacio(cor)?'—':olas(cor),u:'kn',s:D.sea_current_dir?('Hacia el '+esc(dirNombre(D.sea_current_dir))):''});
+  a.push({t:'Viento y rachas',v:esc(g('viento_kmh')),u:'km/h',s:'Rachas '+esc(g('wind_gust_kmh'))+' km/h · '+esc(g('wind_gust_beaufort'))+' Bft'});
+  var gp=parseFloat(D.gasoil_price), gv=parseFloat(D.gasoil_variacion_eur)||0;
+  a.push({t:'Gasoil · Repsol Andratx',v:isNaN(gp)?'—':gp.toFixed(2).replace('.',','),u:'€/L',s:gv===0?'Igual que ayer':((gv>0?'Sube ':'Baja ')+Math.abs(gv).toFixed(2).replace('.',',')+' € vs ayer'),k:gv>0?'n':(gv<0?'s':'')});
+  a.push({t:'Regreso antes de',v:esc(g('return_time_recommended')),u:'',s:(D.sunset_time?'Atardecer '+esc(D.sunset_time):'')+(D.ventana_descripcion?' · '+esc(D.ventana_descripcion):'')});
+  var nb=+D.barcos_zona_navegando||0, fb=+D.barcos_zona_fondeados||0;
+  a.push({t:'Barcos en la zona',v:String(+D.barcos_zona_total||(nb+fb)),u:'',s:nb+' navegando · '+fb+' fondeados · en la cala '+(+D.barcos_fondeados||0)});
+  var hs=D.boya_dragonera_hs, sin=vacio(hs);
+  a.push({t:'Boya Dragonera',v:sin?'—':olas(hs),u:sin?'':'m',s:sin?'Sin lectura ahora':('Periodo '+esc(g('boya_dragonera_periodo'))+' s · '+(D.boya_dragonera_coincide===true||String(D.boya_dragonera_coincide)==='true'?'coincide con la previsión':'difiere de la previsión'))});
+  a.push({t:'Fuentes del viento',v:'',u:'',s:'AEMET '+esc(g('fuente_aemet'))+' · Windy '+esc(g('fuente_windy'))+' · OpenWeather '+esc(g('fuente_openweather'))+' · Oleaje '+esc(g('fuente_marine'))});
+  a.push({t:'Presión · UV',v:esc(g('presion_hpa')),u:'hPa '+esc(g('presion_flecha','')),s:'UV '+esc(g('uv_index'))+' · '+esc(g('uv_descripcion',''))+' · '+esc(g('presion_tendencia',''))});
+  return a;
 }
-
-function renderForecastMini(d) {
-  const grid = document.getElementById('fc-grid-mini');
-  if (!grid) return;
-  grid.innerHTML = '';
-  var hoy = new Date();
-  var diasES = ['DOM','LUN','MAR','MIÉ','JUE','VIE','SÁB'];
-  for (let i = 8; i <= 15; i++) {
-    var bft = parseInt(d['forecast_day'+i+'_beaufort'])||0;
-    var bColor = bft<=2?'#27AE60':bft<=3?'#E8A020':'#C0392B';
-    var diaNav=new Date(hoy);diaNav.setDate(hoy.getDate()+i);
-    var dayLbl=d['forecast_day'+i+'_day']||diasES[diaNav.getDay()];
-    var dateLbl=d['forecast_day'+i+'_date']||(diaNav.getDate()+'/'+(diaNav.getMonth()+1));
-    grid.innerHTML += `
-      <div class="fcard-mini">
-        <div class="m-day">${dayLbl} ${dateLbl}</div>
-        <div class="m-icon">${d['forecast_day'+i+'_icon']||'☀️'}</div>
-        <div class="m-bft" style="color:${bColor}">${d['forecast_day'+i+'_beaufort']||'—'}</div>
-        <div class="m-dir">${windChar(d['forecast_day'+i+'_wind_dir'])} ${d['forecast_day'+i+'_wind_dir']||''} · 🌊${d['forecast_day'+i+'_olas_m']!=null?vOlas(d['forecast_day'+i+'_olas_m']):'—'}m</div>
-      </div>`;
-  }
-}
-
-function renderContraste(d) {
-  const el = document.getElementById('tend-contrast');
-  if (!el) return;
-  el.innerHTML = '<span class="live-dot-c"></span>' +
-    '<strong>🎯 Contraste en vivo:</strong> Boya Dragonera ahora ' + (d.boya_dragonera_hs||'—') + 'm / ' + (d.boya_dragonera_periodo||'—') + 's ' +
-    (d.boya_dragonera_coincide ? '<span style="color:#27AE60">✓ coincide con la previsión</span>' : '<span style="color:#E8A020">⚠ difiere de la previsión</span>') +
-    ' &nbsp;·&nbsp; AEMET costera Baleares: ' + (d.aemet_costera_resumen||'—');
-}
-
-function vOlas(x) { const n = parseFloat(x); return (x !== null && x !== undefined && x !== '' && !isNaN(n)) ? n.toFixed(1) : '—'; }
-
-function applyData(d) {
-  // Topbar
-
-  // Semáforo
-  const panel = document.getElementById('panel-sem');
-  if (panel) panel.style.background = 'radial-gradient(ellipse at center, ' + (d.semaforo_bg_color||'#1B6B3A') + '22 0%, #0A1628 70%)';
-  setText('sem-emoji', d.decision_emoji);
-  setText('sem-decision', d.decision);
-  setStyle('sem-decision', 'color', d.decision_color);
-  // Auto-resize segun longitud
-  var sdEl = document.getElementById('sem-decision');
-  if(sdEl){ sdEl.style.fontSize = d.decision && d.decision.length > 7 ? '38px' : '56px'; }
-  setText('sem-razon', d.semaforo_razon || d.motivo || '');
-  setText('sem-confort', d.confort_10);
-  setText('sem-fib', '🎯 ' + d.fiabilidad_pct + '% fiabilidad');
-  ['dot-r','dot-y','dot-g'].forEach(function(id){ var el=document.getElementById(id); if(el) el.classList.remove('active'); });
-  var sem = (d.semaforo||'').toUpperCase();
-  var dotMap = {VERDE:'dot-g',AMARILLO:'dot-y',ROJO:'dot-r'};
-  var activeDot = dotMap[sem];
-  if(activeDot){ var dotEl=document.getElementById(activeDot); if(dotEl) dotEl.classList.add('active'); }
-  var cv = parseFloat(d.confort_10)||0;
-  var confortColors = ['#e74c3c','#e74c3c','#c0392b','#e67e22','#e67e22','#f39c12','#f1c40f','#2ecc71','#27ae60','#1abc9c','#16a085'];
-  var cNumEl = document.getElementById('sem-confort');
-  if(cNumEl){ cNumEl.style.color = confortColors[Math.max(0,Math.min(10,Math.round(cv)))]; }
-  var cBar = document.getElementById('comfort-bar');
-  if(cBar){ cBar.style.width=(cv/10*100)+'%'; cBar.style.background=cv>=7?'#27AE60':cv>=4?'#E8A020':'#e74c3c'; }
-  var confortDescs = ['Peligroso','Muy malo','Malo','Limitado','Aceptable','Moderado','Bueno','Muy bueno','Excelente','Excepcional','Perfecto'];
-  var cDescEl = document.getElementById('sem-confort-desc');
-  if(cDescEl){ cDescEl.textContent = confortDescs[Math.max(0,Math.min(10,Math.round(cv)))] || ''; }
-  document.getElementById('dot-r').style.opacity = d.sem_red_opacity;
-  document.getElementById('dot-y').style.opacity = d.sem_yellow_opacity;
-  document.getElementById('dot-g').style.opacity = d.sem_green_opacity;
-
-  // Condiciones
-  setText('viento-bft', d.viento_bft);
-  setText('viento-dir', 'Bft · ' + d.viento_dir);
-  // Brújula: convertir cardinal a grados y rotar flecha
-  var cardinalDeg = {N:0,NNE:22,NE:45,ENE:67,E:90,ESE:112,SE:135,SSE:157,S:180,SSW:202,SW:225,WSW:247,W:270,WNW:292,NW:315,NNW:337,SO:225,O:270,NO:315,SSO:202,OSO:247,ONO:292,NNO:337};
-  var windDeg = cardinalDeg[(d.viento_dir||'N').toUpperCase()] || 0;
-  var arrow = document.getElementById('wind-arrow');
-  if(arrow) arrow.style.transform = 'rotate(' + (windDeg+180) + 'deg)';
-  setText('viento-kmh', d.viento_kmh + ' km/h');
-  setText('gust-bft', d.wind_gust_beaufort);
-  setText('gust-kmh', d.wind_gust_kmh + ' km/h');
-  setText('olas-m', vOlas(d.olas_m));
-  setText('olas-per', 'Período ' + d.wave_period + 's');
-  setText('temp-c', d.temp_c);
-  setText('agua-c', 'Agua ' + d.agua_c + '°C');
-  setText('feels', d.feels_like);
-  setText('lluvia', d.lluvia_pct);
-  setText('presion-val', d.presion_hpa || '—');
-  var presFlecha = document.getElementById('presion-flecha');
-  if(presFlecha) { presFlecha.textContent = d.presion_flecha || '→'; presFlecha.style.color = d.presion_color || '#888'; }
-  var presInterp = document.getElementById('presion-interp');
-  if(presInterp) { presInterp.textContent = 'hPa · ' + (d.presion_interpretacion || ''); presInterp.style.color = d.presion_color || '#888'; }
-  var presVal = document.getElementById('presion-val');
-  if(presVal) presVal.style.color = d.presion_color || 'var(--gold)';
-  setText('visib', d.visibility_km);
-  setText('uv-idx', d.uv_index);
-  setStyle('uv-idx', 'color', d.uv_color);
-  setText('uv-desc', d.uv_descripcion);
-  setText('curr-kn', d.sea_current_knots);
-  setText('curr-dir', 'kn ' + d.sea_current_dir);
-
-  // Sol
-  setText('sunrise', d.sunrise_time + 'H');
-  setText('vent-ini', d.ventana_inicio + 'H');
-  setText('vent-fin', d.ventana_fin + 'H');
-  setText('sunset', d.sunset_time + 'H');
-  setText('regreso', d.return_time_recommended + 'H');
-
-  // Gasoil
-  setText('gasoil-price', d.gasoil_price + ' €/L');
-  var gColor = (d.gasoil_color === '#888' || !d.gasoil_color) ? '#C9A84C' : d.gasoil_color;
-  var gVarEl = document.getElementById('gasoil-var');
-  if(gVarEl){
-    var sym = d.gasoil_simbolo||'=';
-    var bigArrow = sym==='↑'?'▲':sym==='↓'?'▼':'▬';
-    gVarEl.innerHTML = '<span style="font-size:18px;vertical-align:middle">'+bigArrow+'</span> '+(d.gasoil_variacion_eur||0)+'€ vs ayer';
-    gVarEl.style.color = gColor;
-    gVarEl.style.background = gColor+'22';
-    gVarEl.style.borderRadius = '4px';
-    gVarEl.style.padding = '4px 10px';
-    gVarEl.style.display = 'inline-block';
-  }
-
-  // Tendencia
-  const tend = document.getElementById('tendencia');
-  if (tend) {
-    const tendText = d.tendencia_72h || '';
-    const presText = d.presion_trend || '';
-    tend.innerHTML = '<strong>Tendencia:</strong> ' + tendText + (d.presion_hpa ? ' · Presión ' + d.presion_hpa + ' hPa' : '') + (presText ? ' — <strong>' + presText + '</strong>' : '');
-  }
-
-  // Forecast
-  renderForecast(d);
-  renderForecastMini(d);
-  renderContraste(d);
-
-  // Cala
-  setText('cala-nombre', d.cala_recomendada);
-  // Cala ocupación pill
-  var pill = document.getElementById('cala-ocup-pill');
-  if(pill){
-    var ocup = (d.ocupacion_cala_recomendada||'').toLowerCase();
-    pill.className = 'cala-ocupacion-pill ' + (ocup==='baja'?'ocup-baja':ocup==='media'?'ocup-media':'ocup-alta');
-    pill.textContent = (d.barcos_zona_total||'—') + ' barcos · ocupación ' + (d.ocupacion_cala_recomendada||'—');
-  }
-  setText('cala-prot', d.cala_proteccion);
-  setText('cala-fondeo', d.cala_fondeo);
-  setText('cala-rest', d.cala_restaurante);
-  setText('cala-ais', d.barcos_zona_total + ' barcos · ' + d.ocupacion_cala_recomendada);
-  // AIS — mostrar '—' si datos no fiables (sin créditos o barcos_fondeados > 20 en una cala)
-  var aisZona = d.barcos_zona_total;
-  var aisCala = d.barcos_fondeados;
-  var aisValido = aisZona && aisZona > 0 && aisZona < 500 && aisCala !== undefined && aisCala <= 25;
-  setText('ais-zona-total', aisValido ? aisZona : '—');
-  var aisNav = (aisValido && d.barcos_zona_navegando !== undefined && d.barcos_zona_navegando > 0) ? d.barcos_zona_navegando : (aisValido ? Math.round(aisZona * 0.6) : '—');
-  var aisFond = (aisValido && d.barcos_zona_fondeados !== undefined && d.barcos_zona_fondeados > 0) ? d.barcos_zona_fondeados : (aisValido ? Math.round(aisZona * 0.4) : '—');
-  setText('ais-nav', aisNav);
-  setText('ais-fond', aisFond);
-  setText('ais-cala-n', aisValido ? aisCala : '—');
-  setText('ais-cala-nombre-s', d.cala_recomendada || '—');
-  var aisOcup=document.getElementById('ais-cala-ocup-s');
-  if(aisOcup){if(!aisValido){aisOcup.textContent='Sin datos';aisOcup.className='ais-col-ocup ocup-media';}else{var oc=(d.ocupacion_cala_recomendada||'').toLowerCase();aisOcup.className='ais-col-ocup '+(oc==='baja'?'ocup-baja':oc==='media'?'ocup-media':'ocup-alta');aisOcup.textContent=(d.ocupacion_cala_recomendada||'—');}}
-  setText('trav-nombre', d.travesia_recomendada);
-  setText('trav-coste', d.travesia_eur ? d.travesia_eur + ' €' : '—');
-  setText('trav-razon', d.travesia_porque);
-
-  // Ticker
-  const items = [
-    ['tick2','tick2b', '🌬️ VIENTO ' + d.viento_bft + ' Bft ' + d.viento_dir + ' · ' + d.viento_kmh + ' km/h'],
-    ['tick3','tick3b', '🌊 OLAS ' + vOlas(d.olas_m) + 'm · PERÍODO ' + d.wave_period + 's'],
-    ['tick4','tick4b', '⛽ GASOIL ' + d.gasoil_price + '€/L · REPSOL PORT D\'ANDRATX'],
-    ['tick5','tick5b', '📅 ' + (d.parte_fecha||'') + ' · ' + d.ventana_inicio + '-' + d.ventana_fin + 'H'],
-  ];
-  items.forEach(([a,b,txt]) => { setText(a,txt); setText(b,txt); });
-}
-
-function loadData() {
-  fetch('https://rafaelalonsolete-ops.github.io/halcon/data.json?t=' + Date.now())
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-      // Detectar cambio de semáforo
-      var prevSem = localStorage.getItem('halcon_sem_prev');
-      var newSem = (d.semaforo||'').toUpperCase();
-      if(prevSem && prevSem !== newSem){
-        var panelSem = document.getElementById('panel-sem');
-        if(panelSem){ panelSem.classList.remove('sem-flash'); void panelSem.offsetWidth; panelSem.classList.add('sem-flash'); panelSem.addEventListener('animationend',function(){ panelSem.classList.remove('sem-flash'); },{once:true}); }
-        var alertEl = document.getElementById('sem-change-alert');
-        if(alertEl){ alertEl.textContent = '🔔 ' + prevSem + ' → ' + newSem; alertEl.classList.add('visible'); setTimeout(function(){ alertEl.classList.remove('visible'); }, 8000); }
-      }
-      localStorage.setItem('halcon_sem_prev', newSem);
-      applyData(d);
-      var now2=new Date();
-      var hh2=String(now2.getHours()).padStart(2,'0');
-      var mm2=String(now2.getMinutes()).padStart(2,'0');
-      var upEl=document.getElementById('ultimo-parte-lbl');
-      if(upEl) upEl.textContent='Actualizado: '+hh2+':'+mm2+'H';
-    })
-    .catch(function(e){ console.warn('Error cargando data.json:',e); });
-}
-
-loadData();
-// Refresca datos cada 5 minutos sin recargar la página
-setInterval(function(){ countdownSecs = 300; loadData(); }, 5 * 60 * 1000);
-
-// ── FULLSCREEN ──
-var btnFs=document.getElementById('btn-fs');
-if(btnFs){
-  btnFs.addEventListener('click',function(){
-    if(!document.fullscreenElement){
-      document.documentElement.requestFullscreen().catch(function(){});
-      btnFs.textContent='✕';
-      btnFs.title='Salir pantalla completa';
-    } else {
-      document.exitFullscreen();
-      btnFs.textContent='⛶';
-      btnFs.title='Pantalla completa';
-    }
+function textCards(){
+  var a=[], rec=String(D.destino_recomendado);
+  [1,2].forEach(function(n){
+    var x=function(k){return D['destino'+n+'_'+k]};
+    a.push({t:'Destino '+n+(rec===String(n)?' · recomendado':''),h:'<p><b>'+esc(g('destino'+n+'_nombre'))+'</b> · rumbo '+esc(x('rumbo')||'—')+' · '+esc(x('nm')||'—')+' mn · '+esc(x('tiempo')||'—')+'</p><p>'+esc(x('litros')||'—')+' L · '+esc(x('coste')||'—')+' €. Mar: '+esc(x('mar_viento')||'—')+', olas '+esc(x('mar_olas')||'—')+' m.</p><p>'+esc(x('razon')||'')+'</p>'});
   });
-  document.addEventListener('fullscreenchange',function(){
-    if(!document.fullscreenElement){btnFs.textContent='⛶';btnFs.title='Pantalla completa';}
+  var tr='';
+  [1,2,3,4].forEach(function(n){var nom=D['travesia'+n+'_nombre'];if(!nom)return;tr+='<p><b>'+esc(nom)+'</b> · '+esc(D['travesia'+n+'_nm']||'')+(D['travesia'+n+'_litros']?' · '+esc(D['travesia'+n+'_litros'])+' L':'')+(D['travesia'+n+'_coste']?' · '+esc(D['travesia'+n+'_coste'])+' €':'')+'</p>'});
+  a.push({t:'Travesías · '+esc(g('travesia_recomendada','Ninguna')),h:'<p>'+esc(cut(g('travesia_recomendada_razon',g('travesia_porque','')),200))+'</p>'+tr});
+  a.push({t:'Tendencia 72 h',h:'<p>'+esc(g('tendencia_72h',g('tendencia_general','')))+'</p>'+(D.tendencia_general&&D.tendencia_general!==D.tendencia_72h?'<p>'+esc(D.tendencia_general)+'</p>':'')});
+  a.push({t:'AEMET · aviso costero',h:'<p>'+esc(g('aemet_costera_resumen','Sin boletín disponible'))+'</p>'+(String(D.alerta_semaforo_activa).toUpperCase()==='SI'||String(D.alerta_semaforo_activa).toUpperCase()==='SÍ'?'<p><b>Alerta activa:</b> '+esc(D.alerta_display||'')+'</p>':'')});
+  a.push({t:'Cala recomendada · '+esc(g('cala_recomendada')),h:'<p>Protegida de '+esc(g('cala_proteccion'))+'. '+esc(g('cala_fondeo',''))+'.</p><p>'+(D.cala_atractivos?esc(D.cala_atractivos)+'. ':'')+(D.cala_restaurante?'Restaurante: '+esc(D.cala_restaurante)+'. ':'')+'Ocupación '+esc(String(g('ocupacion_cala_recomendada','—')).toLowerCase())+'.</p>'+(D.destino_dia_porque?'<p>'+esc(D.destino_dia_porque)+'</p>':'')});
+  return a;
+}
+function masHtml(modo){
+  var h='';
+  masCards().forEach(function(x){
+    if(modo==='tv') h+='<div class="m'+(x.k?' k-'+x.k:'')+'"><h3>'+x.t+'</h3>'+(x.v!==''?'<div class="v num">'+x.v+(x.u?'<small>'+x.u+'</small>':'')+'</div>':'')+'<p>'+x.s+'</p></div>';
+    else h+='<div class="card'+(x.k?' k-'+x.k:'')+'"><h3>'+x.t+'</h3>'+(x.v!==''?'<div><span class="num" style="font-size:'+(modo==='pc'?'52px;line-height:56px':'40px;line-height:44px')+'">'+x.v+'</span>'+(x.u?'<span style="font-size:20px;font-weight:600;margin-left:6px">'+x.u+'</span>':'')+'</div>':'')+'<div class="sub">'+x.s+'</div></div>';
+  });
+  return h;
+}
+function textHtml(modo){
+  var h='';
+  textCards().forEach(function(x){
+    if(modo==='tv') h+='<div class="m"><h3>'+x.t+'</h3>'+x.h+'</div>';
+    else h+='<div class="card"><h3>'+x.t+'</h3>'+x.h+'</div>';
+  });
+  return h;
+}
+
+/* ============ PC ============ */
+function renderPC(){
+  var k=decKey(), v=viento(), pk=presKey(), h='';
+  h+='<div class="v-pc k-'+k+'"><nav><div class="l"><b>HALCÓN</b><a href="#hoy">Hoy</a><a href="#dias">15 días</a><a href="#calas">Calas</a><a href="halcon_historico.html">Histórico</a></div><span class="mut" style="font-size:13px">'+consulta()+'</span></nav>';
+  h+='<section class="hero" id="hoy"><div class="eb">'+esc(cap(g('parte_fecha','')))+' · Puerto de Andratx</div><h1>'+DEC[k].h+'</h1><p>'+esc(cut(D.semaforo_razon,170))+'</p>';
+  h+='<div class="pill"><i></i>'+DEC[k].w+'</div>';
+  h+='<div class="cta"><a class="btn" href="#mas">Ver todos los datos</a><a href="halcon_historico.html">Ver el histórico ›</a></div>';
+  h+='<div class="sol">'+esc([ventanaTxt(),solTxt()].filter(Boolean).join(' · '))+'</div></section>';
+  h+='<div class="wrap">'+alertaHtml().replace('class="alerta','style="margin-bottom:16px" class="alerta')+'<div class="bento">';
+  h+='<div class="card" style="grid-column:span 2;flex-direction:row;align-items:stretch"><div style="display:flex;flex-direction:column;justify-content:space-between"><h3>Viento</h3><div><span class="num" style="font-size:112px;line-height:104px">'+esc(v.bft)+'</span><span style="font-size:28px;font-weight:600;margin-left:8px">Bft</span></div><div class="sub">'+esc(v.dir)+(v.racha?' · '+esc(v.racha):'')+'</div></div><div style="align-self:center;color:var(--ink)">'+compass('#6e6e73',150)+'</div></div>';
+  h+='<div class="card"><h3>Olas</h3><div><span class="num" style="font-size:64px;line-height:64px">'+olas(D.olas_m)+'</span><span style="font-size:24px;font-weight:600;margin-left:6px">m</span></div><div class="sub">Periodo de '+esc(g('wave_period'))+' s</div></div>';
+  h+='<div class="card"><h3>Temperatura</h3><div><span class="num" style="font-size:64px;line-height:64px">'+esc(g('temp_c'))+'°</span></div><div class="sub">Agua a '+esc(g('agua_c'))+'° · sensación '+esc(g('feels_like'))+'°</div></div>';
+  h+='<div class="card k-'+pk+'"><h3>Presión</h3><div class="c"><span class="num" style="font-size:52px;line-height:56px">'+esc(g('presion_hpa'))+'</span><span style="font-size:20px;font-weight:600;margin-left:6px">hPa '+esc(g('presion_flecha',''))+'</span></div><div class="sub">'+esc(g('presion_interpretacion',''))+'</div></div>';
+  h+='<div class="card"><h3>Índice UV</h3><div><span class="num" style="font-size:64px;line-height:64px">'+esc(g('uv_index'))+'</span></div><div class="sub">'+esc(g('uv_descripcion',''))+'</div></div>';
+  h+='<div class="card dark" id="calas" style="grid-column:span 2"><h3>Cala recomendada</h3><div><div class="num" style="font-size:44px;line-height:48px">'+esc(g('cala_recomendada'))+'</div><div class="sub" style="margin-top:8px">Protegida de '+esc(g('cala_proteccion'))+'. '+esc(g('cala_fondeo',''))+'. Ocupación '+esc(String(g('ocupacion_cala_recomendada','')).toLowerCase())+'.</div></div><div class="sub">'+(D.cala_restaurante?'Restaurante: '+esc(D.cala_restaurante):'')+'</div></div>';
+  h+='</div>';
+  h+='<section class="sec" id="mas"><h2>Todos los datos de hoy</h2><p class="lead">Confort, gasoil, barcos, destinos, travesías y fuentes.</p><div class="mgrid">'+masHtml('pc')+'</div><div class="tgrid">'+textHtml('pc')+'</div></section>';
+  h+='<section class="sec" id="dias"><h2>Los próximos 8 días</h2><p class="lead">Viento y olas previstos en Puerto de Andratx.</p><div class="days">';
+  dias8(1,8).forEach(function(i){var kk=dayKey(i);h+='<div class="day k-'+kk+'"><div class="n">'+esc(dayN(i))+' <span class="mut" style="font-weight:400;font-size:13px">'+esc(dayF(i,'date')||'')+'</span></div><div class="e">'+dayLbl(kk)+(dayF(i,'optimal')?' ★':'')+'</div><div class="b">'+esc(dayF(i,'beaufort'))+'<small> Bft</small></div><div class="mut" style="font-size:15px">'+olas(dayF(i,'olas_m'))+' m</div>'+dayExtra(i)+'</div>'});
+  h+='</div></section>';
+  h+='<div class="two"><div class="card"><h3>Tendencia orientativa · días 9 a 15</h3><div style="font-size:26px;line-height:32px;font-weight:600;letter-spacing:-.01em">'+esc(cut(g('tendencia_general',''),110))+'</div><div class="trend">';
+  dias8(9,7).forEach(function(i){var kk=dayKey(i);h+='<div class="k-'+kk+'"><i></i>'+esc(dayN(i))+'</div>'});
+  h+='</div><div class="mut" style="font-size:13px">Sin oleaje preciso. La fiabilidad es limitada más allá del día 8.</div></div>';
+  h+='<div class="card"><h3>Travesía recomendada</h3><div class="num" style="font-size:40px;line-height:44px">'+esc(g('travesia_recomendada'))+'</div><div class="sub">'+esc(cut(g('travesia_porque',''),170))+'</div><a href="halcon_historico.html" style="font-size:17px">Ver cuánto acierta el parte ›</a></div></div>';
+  h+='</div><footer>HALCÓN · Amarre 263 · Puerto de Andratx · Fiabilidad del parte: '+esc(g('fiabilidad_pct'))+' %</footer></div>';
+  return h;
+}
+
+/* ============ TABLET ============ */
+function tabBtn(id,t){return '<button data-tab="'+id+'" class="'+(tab===id?'on':'')+'">'+t+'</button>'}
+function renderTablet(){
+  var k=decKey(), v=viento(), pk=presKey(), h='';
+  h+='<div class="v-tablet k-'+k+'"><header><div class="t"><b>HALCÓN</b><span>'+esc(cap(g('parte_fecha','')))+'</span></div><div class="tabs">'+tabBtn('hoy','Hoy')+tabBtn('dias','15 días')+tabBtn('calas','Calas')+tabBtn('mas','Todos los datos')+'<a href="halcon_historico.html">Histórico</a></div></header>'+alertaHtml();
+  if(tab==='hoy'){
+    h+='<main><div class="col" style="width:min(420px,40%)"><div class="card" style="flex:1.45"><h3>Decisión de hoy</h3><div><div class="num c big'+(DEC[k].w.length>7?' long':'')+'">'+DEC[k].w+'</div><div style="font-size:19px;line-height:27px;color:var(--mut);margin-top:14px">'+esc(cut(D.semaforo_razon,120))+'</div></div><div><button class="btn" data-tab="mas">Todos los datos</button></div></div>';
+    h+='<div class="card" style="flex:1"><h3>Cala recomendada</h3><div><div class="num" style="font-size:36px;line-height:40px;letter-spacing:-.02em">'+esc(g('cala_recomendada'))+'</div><div class="sub" style="margin-top:6px">Protegida de '+esc(g('cala_proteccion'))+'. Ocupación '+esc(String(g('ocupacion_cala_recomendada','')).toLowerCase())+'.</div></div></div></div>';
+    h+='<div class="col" style="flex:1"><div class="grid2" style="flex:1.7;min-height:0">';
+    h+='<div class="card"><h3>Viento</h3><div><span class="num" style="font-size:80px;line-height:80px">'+esc(v.bft)+'</span><span style="font-size:24px;font-weight:600;margin-left:6px">Bft</span></div><div class="sub">'+esc(v.dir)+(v.racha?' · '+esc(v.racha):'')+'</div></div>';
+    h+='<div class="card"><h3>Olas</h3><div><span class="num" style="font-size:80px;line-height:80px">'+olas(D.olas_m)+'</span><span style="font-size:24px;font-weight:600;margin-left:6px">m</span></div><div class="sub">Periodo de '+esc(g('wave_period'))+' s</div></div>';
+    h+='<div class="card k-'+pk+'"><h3>Presión</h3><div class="c"><span class="num" style="font-size:56px;line-height:60px">'+esc(g('presion_hpa'))+'</span><span style="font-size:20px;font-weight:600;margin-left:6px">hPa '+esc(g('presion_flecha',''))+'</span></div><div class="sub">'+esc(g('presion_interpretacion',''))+'</div></div>';
+    h+='<div class="card"><h3>Temperatura · UV</h3><div><span class="num" style="font-size:56px;line-height:60px">'+esc(g('temp_c'))+'°</span><span style="font-size:24px;font-weight:600;margin-left:14px;color:var(--mut)">UV '+esc(g('uv_index'))+'</span></div><div class="sub">Agua a '+esc(g('agua_c'))+'° · '+esc(g('uv_descripcion',''))+'</div></div></div>';
+    h+='<div class="card" style="flex:1;gap:10px"><h3>Próximos 8 días</h3><div class="strip">';
+    dias8(1,8).forEach(function(i){var kk=dayKey(i);h+='<div class="k-'+kk+'"><span style="font-weight:600">'+esc(dayN(i))+'</span><i></i><b>'+esc(dayF(i,'beaufort'))+'<small> Bft</small></b><small>'+olas(dayF(i,'olas_m'))+' m</small></div>'});
+    h+='</div></div></div></main>';
+  } else if(tab==='dias'){
+    h+='<main><div class="col" style="flex:1"><div class="dgrid">';
+    dias8(1,8).forEach(function(i){var kk=dayKey(i);h+='<div class="card k-'+kk+'"><div class="n">'+esc(dayN(i))+' <span class="mut" style="font-weight:400;font-size:13px">'+esc(dayF(i,'date')||'')+'</span></div><div class="e">'+dayLbl(kk)+(dayF(i,'optimal')?' ★':'')+'</div><div class="b">'+esc(dayF(i,'beaufort'))+'<span style="font-size:15px;font-weight:500;color:var(--mut)"> Bft '+esc(dayF(i,'wind_dir')||'')+'</span></div><div class="sub" style="font-size:15px">'+olas(dayF(i,'olas_m'))+' m · '+esc(dayF(i,'temp')||'—')+'°</div>'+dayExtra(i)+'</div>'});
+    h+='</div><div class="card" style="flex-shrink:0;gap:10px"><h3>Tendencia orientativa · días 9 a 15</h3><div class="strip" style="grid-template-columns:repeat(7,minmax(0,1fr));flex:none;height:92px">';
+    dias8(9,7).forEach(function(i){var kk=dayKey(i);h+='<div class="k-'+kk+'"><span style="font-weight:600">'+esc(dayN(i))+'</span><i></i><b>'+esc(dayF(i,'beaufort'))+'<small> Bft</small></b></div>'});
+    h+='</div></div></div></main>';
+  } else if(tab==='mas'){
+    h+='<main><div class="col mwrap" style="flex:1"><div class="mgrid">'+masHtml('tablet')+'</div><div class="tgrid">'+textHtml('tablet')+'</div></div></main>';
+  } else {
+    h+='<main><div class="col" style="flex:1.2"><div class="card" style="flex:1"><h3>Cala recomendada</h3><div><div class="num" style="font-size:52px;line-height:56px;letter-spacing:-.02em">'+esc(g('cala_recomendada'))+'</div><div class="sub" style="margin-top:10px">Protegida de '+esc(g('cala_proteccion'))+'. '+esc(g('cala_fondeo',''))+'.</div><div class="sub">Ocupación '+esc(String(g('ocupacion_cala_recomendada','')).toLowerCase())+(D.cala_restaurante?' · Restaurante '+esc(D.cala_restaurante):'')+'</div></div><div class="sub">'+esc(cut(g('cala_atractivos',''),130))+'</div></div>';
+    h+='<div class="card" style="flex:1"><h3>Travesía recomendada</h3><div class="num" style="font-size:44px;line-height:48px;letter-spacing:-.02em">'+esc(g('travesia_recomendada'))+'</div><div class="sub">'+esc(cut(g('travesia_porque',''),190))+'</div></div></div>';
+    h+='<div class="col" style="flex:1">';
+    [1,2].forEach(function(n){h+='<div class="card" style="flex:1"><h3>Destino '+n+(String(D.destino_recomendado)===String(n)?' · recomendado':'')+'</h3><div><div class="num" style="font-size:34px;line-height:38px;letter-spacing:-.02em">'+esc(g('destino'+n+'_nombre'))+'</div><div class="sub" style="margin-top:6px">'+esc(cut(g('destino'+n+'_razon',''),110))+'</div></div><div class="sub">'+esc(g('destino'+n+'_nm'))+' nm · '+esc(g('destino'+n+'_tiempo'))+' · '+esc(g('destino'+n+'_litros'))+' l · '+esc(g('destino'+n+'_coste'))+' €</div></div>'});
+    h+='</div></main>';
+  }
+  return h+'</div>';
+}
+
+/* ============ TV ============ */
+var PANTALLAS=5;
+function renderTV(){
+  var k=decKey(), v=viento(), pk=presKey(), h='<div class="v-tv k-'+k+'"><header><b>HALCÓN</b><span>'+esc(cap(g('parte_fecha','')))+'</span></header>';
+  var al=alertaHtml();
+  if(pantalla===0){
+    h+='<section><div class="eb">'+DEC[k].w+'</div><h1>'+DEC[k].h+'</h1><p class="lead">'+esc(cut(D.semaforo_razon,130))+'</p></section>'+al;
+    h+='<section class="m4"><div class="m"><h3>Viento</h3><div class="v num">'+esc(v.bft)+'<small>Bft</small></div><p>'+esc(v.dir)+'</p></div>';
+    h+='<div class="m"><h3>Olas</h3><div class="v num">'+olas(D.olas_m)+'<small>m</small></div><p>Periodo de '+esc(g('wave_period'))+' s</p></div>';
+    h+='<div class="m"><h3>Temperatura</h3><div class="v num">'+esc(g('temp_c'))+'°</div><p>Agua a '+esc(g('agua_c'))+'°</p></div>';
+    h+='<div class="m k-'+pk+'"><h3>Presión</h3><div class="v num c" style="font-size:96px">'+esc(g('presion_hpa'))+'<small>'+esc(g('presion_flecha',''))+'</small></div><p>hPa · '+esc(g('presion_tendencia',''))+'</p></div></section>';
+    h+='<section class="d5">';
+    dias8(1,5).forEach(function(i){var kk=dayKey(i);h+='<div class="k-'+kk+'"><div class="n">'+esc(dayN(i))+'</div><div class="e">'+dayLbl(kk)+'</div><div class="s">'+esc(dayF(i,'beaufort'))+' Bft · '+olas(dayF(i,'olas_m'))+' m</div></div>'});
+    h+='</section>';
+  } else if(pantalla===1){
+    h+='<section><h2>Los próximos 15 días</h2><p class="lead" style="margin-top:6px">'+esc(cut(g('tendencia_general',''),120))+'</p></section>'+al;
+    h+='<section class="d8">';
+    dias8(1,8).forEach(function(i){var kk=dayKey(i);h+='<div class="k-'+kk+'"><div class="n">'+esc(dayN(i))+' <span class="s" style="font-size:24px">'+esc(dayF(i,'date')||'')+'</span></div><div class="e">'+dayLbl(kk)+(dayF(i,'optimal')?' ★':'')+'</div><div class="b">'+esc(dayF(i,'beaufort'))+'<span class="s"> Bft</span></div><div class="s">'+olas(dayF(i,'olas_m'))+' m</div>'+dayExtra(i)+'</div>'});
+    h+='</section><section><div class="t7">';
+    dias8(9,7).forEach(function(i){var kk=dayKey(i);h+='<div class="k-'+kk+'"><i></i>'+esc(dayN(i))+' · '+esc(dayF(i,'beaufort'))+' Bft</div>'});
+    h+='</div></section>';
+  } else if(pantalla===3){
+    h+='<section style="margin-top:24px"><h2 style="font-size:56px;line-height:60px">Más datos de hoy</h2></section>'+al;
+    h+='<section class="mtv">'+masHtml('tv')+'</section>';
+  } else if(pantalla===4){
+    h+='<section style="margin-top:24px"><h2 style="font-size:56px;line-height:60px">Destinos, travesías y fuentes</h2></section>'+al;
+    h+='<section class="ttv">'+textHtml('tv')+'</section>';
+  } else {
+    h+='<section><h2>Dónde ir hoy</h2></section>'+al;
+    h+='<section class="cala"><div class="m"><h3>Cala recomendada</h3><div class="v num" style="font-size:84px;line-height:92px">'+esc(g('cala_recomendada'))+'</div><p>Protegida de '+esc(g('cala_proteccion'))+'. '+esc(g('cala_fondeo',''))+'.</p><p>Ocupación '+esc(String(g('ocupacion_cala_recomendada','')).toLowerCase())+(D.cala_restaurante?' · Restaurante '+esc(D.cala_restaurante):'')+'</p></div>';
+    h+='<div class="m"><h3>Travesía recomendada</h3><div class="v num" style="font-size:72px;line-height:80px">'+esc(g('travesia_recomendada'))+'</div><p>'+esc(cut(g('travesia_porque',''),110))+'</p></div></section>';
+    h+='<section class="m4" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="m"><h3>Salir y volver</h3><p style="font-size:40px;color:var(--ink);margin-top:10px">'+esc(g('ventana_inicio'))+' a '+esc(g('ventana_fin'))+'</p></div><div class="m"><h3>Amanecer</h3><p style="font-size:40px;color:var(--ink);margin-top:10px">'+esc(g('sunrise_time'))+'</p></div><div class="m"><h3>Atardecer</h3><p style="font-size:40px;color:var(--ink);margin-top:10px">'+esc(g('sunset_time'))+'</p></div></section>';
+  }
+  h+='<footer class="dots">';
+  for(var i=0;i<PANTALLAS;i++)h+='<i class="'+(i===pantalla?'on':'')+'"></i>';
+  h+='<span>Pantalla '+(pantalla+1)+' de '+PANTALLAS+' · cambia sola cada 20 segundos</span></footer></div>';
+  return h;
+}
+function fitTV(){var e=document.querySelector('.v-tv');if(!e)return;var s=Math.min(innerWidth/1920,innerHeight/1080);e.style.transform='translate(-50%,-50%) scale('+s+')'}
+
+/* ============ control de vistas ============ */
+function auto(){
+  var ua=navigator.userAgent;
+  if(/SmartTV|SMART-TV|Tizen|Web0S|WebOS|AppleTV|GoogleTV|Android TV|CrKey|AFTT|AFTM|AFTS|BRAVIA|HbbTV|NetCast|VIDAA|Roku/i.test(ua))return 'tv';
+  var touch=(navigator.maxTouchPoints||0)>1||matchMedia('(pointer:coarse)').matches;
+  if(touch&&Math.max(innerWidth,innerHeight)<1500)return 'tablet';
+  return 'pc';
+}
+function elegida(){
+  var q=(location.search.match(/[?&]vista=(pc|tablet|tv)/)||[])[1];
+  if(q){try{localStorage.setItem('halcon_vista',q)}catch(e){}return q}
+  try{var s=localStorage.getItem('halcon_vista');if(s==='pc'||s==='tablet'||s==='tv')return s}catch(e){}
+  return auto();
+}
+function setVista(v,guardar){
+  vista=v; document.body.classList.toggle('tv-mode',v==='tv');document.body.style.background=(v==='pc')?'#fff':'#000';
+  if(guardar){try{localStorage.setItem('halcon_vista',v)}catch(e){}}
+  clearInterval(rotTimer);
+  if(v==='tv'){pantalla=0;rotTimer=setInterval(function(){pantalla=(pantalla+1)%PANTALLAS;pintar()},20000)}
+  pintar(); mostrarSw();
+}
+function pintar(){
+  if(!D)return;
+  var app=document.getElementById('app');
+  app.innerHTML=vista==='tv'?renderTV():(vista==='tablet'?renderTablet():renderPC());
+  document.title='HALCÓN · '+DEC[decKey()].w;
+  document.querySelectorAll('#sw button').forEach(function(b){b.classList.toggle('on',b.dataset.v===vista)});
+  document.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;pintar()}});
+  if(vista==='tv')fitTV();
+}
+function mostrarSw(){
+  var s=document.getElementById('sw');s.classList.remove('hide');clearTimeout(swTimer);
+  if(vista!=='pc')swTimer=setTimeout(function(){s.classList.add('hide')},5000);
+}
+document.querySelectorAll('#sw button').forEach(function(b){b.onclick=function(){setVista(b.dataset.v,true)}});
+['mousemove','keydown','touchstart'].forEach(function(ev){addEventListener(ev,mostrarSw,{passive:true})});
+addEventListener('keydown',function(e){
+  if(e.key==='1')setVista('pc',true);else if(e.key==='2')setVista('tablet',true);else if(e.key==='3')setVista('tv',true);
+  else if(vista==='tv'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){pantalla=(pantalla+(e.key==='ArrowRight'?1:PANTALLAS-1))%PANTALLAS;pintar()}
+});
+addEventListener('resize',fitTV);
+
+/* ============ datos ============ */
+function pedir(i){
+  if(i>=DATA_URLS.length)return Promise.reject(new Error('sin datos'));
+  return fetch(DATA_URLS[i]+'?t='+Date.now()).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(){return pedir(i+1)});
+}
+function cargar(){
+  return pedir(0).then(function(j){
+    D=j; if(!vista)setVista(elegida(),false); else pintar();
+  }).catch(function(e){
+    console.warn('Error cargando data.json',e);
+    if(!D)document.getElementById('app').innerHTML='<p style="padding:48px;font-size:21px;font-family:Figtree,sans-serif;color:#888">No se pudo cargar el parte. Se reintenta en 5 minutos.</p>';
   });
 }
+cargar(); setInterval(cargar,5*60*1000);
 </script>
 </body>
 </html>
