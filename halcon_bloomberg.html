@@ -57,6 +57,7 @@
   .comfort-bar-fill{height:100%;border-radius:4px;transition:width 1s ease,background 1s ease}
   .sem-num{font-family:'Figtree',sans-serif;font-size:44px;font-weight:900;color:var(--gold);line-height:1}
   .sem-lbl{font-size:10px;color:rgba(255,255,255,0.85);letter-spacing:0.12em;text-transform:uppercase;font-weight:600}
+  .sem-cdesc{margin-top:6px;font-size:11px;font-weight:700;color:rgba(255,255,255,0.85);letter-spacing:0.12em;text-transform:uppercase}
   .sem-fib{margin-top:10px;font-size:10px;color:rgba(255,255,255,0.85);letter-spacing:0.12em;text-transform:uppercase}
 
   /* CONDICIONES */
@@ -240,6 +241,7 @@
       <div class="sem-num" id="sem-confort">—</div>
       <div class="sem-lbl">/10<br>confort</div>
     </div>
+    <div class="sem-cdesc" id="sem-confort-desc"></div>
     <div class="comfort-bar-wrap"><div class="comfort-bar-fill" id="comfort-bar"></div></div>
     <div class="sem-fib" id="sem-fib">🎯 —% fiabilidad</div>
   </div>
@@ -531,7 +533,10 @@ function applyData(d) {
   var cNumEl = document.getElementById('sem-confort');
   if(cNumEl){ cNumEl.style.color = confortColors[Math.max(0,Math.min(10,Math.round(cv)))]; }
   var cBar = document.getElementById('comfort-bar');
-  if(cBar){ cBar.style.width=(cv/10*100)+'%'; cBar.style.background=cv>=7?'#27AE60':cv>=5?'#E8A020':'#C0392B'; }
+  if(cBar){ cBar.style.width=(cv/10*100)+'%'; cBar.style.background=cv>=7?'#27AE60':cv>=4?'#E8A020':'#e74c3c'; }
+  var confortDescs = ['Peligroso','Muy malo','Malo','Limitado','Aceptable','Moderado','Bueno','Muy bueno','Excelente','Excepcional','Perfecto'];
+  var cDescEl = document.getElementById('sem-confort-desc');
+  if(cDescEl){ cDescEl.textContent = confortDescs[Math.max(0,Math.min(10,Math.round(cv)))] || ''; }
   document.getElementById('dot-r').style.opacity = d.sem_red_opacity;
   document.getElementById('dot-y').style.opacity = d.sem_yellow_opacity;
   document.getElementById('dot-g').style.opacity = d.sem_green_opacity;
