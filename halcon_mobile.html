@@ -181,6 +181,31 @@ body.tv-mode{overflow:hidden;background:#000}
 .v-tv .cala3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:20px}
 .v-tv .cala3 .m{padding:20px 28px}
 .v-tv .cala3 .m p{font-size:24px;line-height:31px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cfb{margin-top:14px;font-size:18px;font-weight:600;color:var(--mut)}.cfb b{font-size:26px;font-weight:700}
+.v-tv.one{padding:36px 80px;gap:14px;justify-content:flex-start}
+.v-tv.one header b{font-size:34px}.v-tv.one header span{font-size:26px}
+.v-tv.one .eb{font-size:26px}
+.v-tv.one h1{font-size:84px;line-height:88px;margin-top:2px}
+.v-tv.one .lead{font-size:26px;line-height:34px;margin-top:4px}
+.v-tv.one .m4{gap:16px}.v-tv.one .m4 .m{padding:16px 26px;border-radius:26px}
+.v-tv.one .m h3{font-size:24px}
+.v-tv.one .m4 .m .v{font-size:72px;line-height:76px}.v-tv.one .m4 .m .v.c{font-size:72px!important}
+.v-tv.one .m4 .m .v small{font-size:28px}
+.v-tv.one .m4 .m p{font-size:24px}
+.v-tv.one .mini{gap:12px}.v-tv.one .mini .m{padding:12px 16px;border-radius:22px}
+.v-tv.one .mini .m h3{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v-tv.one .mini .m .v{font-size:42px;line-height:46px}.v-tv.one .mini .m .v small{font-size:20px}
+.v-tv.one .d8x>div{padding:12px 12px;border-radius:20px}
+.v-tv.one .d8x .b{font-size:46px;line-height:48px}
+.v-tv.one .cala3{grid-template-columns:1fr 1fr 1fr;gap:12px}
+.v-tv.one .cala3 .m{padding:12px 24px;border-radius:22px}
+.v-tv.one .cala3 .v{font-size:44px!important;line-height:48px!important;margin-top:2px}
+.v-tv.one .cala3 .m:last-child .v{font-size:40px!important}
+.v-tv.one{padding:44px 80px 48px;justify-content:space-between!important}
+.v-tv.one .mini .m{padding:16px 18px}.v-tv.one .mini .m h3{font-size:23px}.v-tv.one .mini .m .v{font-size:54px;line-height:58px}
+.v-tv.one .m4 .m .v,.v-tv.one .m4 .m .v.c{font-size:84px!important;line-height:88px}
+.v-tv.one .d8x>div{padding:16px 14px}.v-tv.one .d8x .n{font-size:30px}.v-tv.one .d8x .e{font-size:25px}.v-tv.one .d8x .b{font-size:56px;line-height:60px}.v-tv.one .d8x .s{font-size:23px}
+.v-tv.one .cala3 .m{padding:18px 26px}.v-tv.one .cala3 .m h3{font-size:25px}.v-tv.one .cala3 .v{font-size:52px!important;line-height:56px!important}
 </style>
 </head>
 <body>
@@ -232,6 +257,7 @@ var CONF_COL=['#e74c3c','#e74c3c','#c0392b','#e67e22','#e67e22','#f39c12','#f1c4
 var CONF_DESC=['Peligroso','Muy malo','Malo','Limitado','Aceptable','Moderado','Bueno','Muy bueno','Excelente','Excepcional','Perfecto'];
 function vacio(x){return x===undefined||x===null||x===''}
 function wi(i){var ic=dayF(i,'icon');return ic?'<span class="wi">'+esc(ic)+'</span>':''}
+function confInfo(){var c=Math.max(0,Math.min(10,Math.round(parseFloat(D.confort_10)||0)));return {c:c,col:CONF_COL[c],desc:CONF_DESC[c]}}
 function dayExtra(i){
   var p=[];
   if(!vacio(dayF(i,'wind_dir')))p.push(esc(dayF(i,'wind_dir')));
@@ -305,9 +331,9 @@ function renderPC(){
   h+='<div class="wrap">'+alertaHtml().replace('class="alerta','style="margin-bottom:16px" class="alerta')+'<div class="bento">';
   h+='<div class="card" style="grid-column:span 2;flex-direction:row;align-items:stretch"><div style="display:flex;flex-direction:column;justify-content:space-between"><h3>Viento</h3><div><span class="num" style="font-size:112px;line-height:104px">'+esc(v.bft)+'</span><span style="font-size:28px;font-weight:600;margin-left:8px">Bft</span></div><div class="sub">'+esc(v.dir)+(v.racha?' · '+esc(v.racha):'')+'</div></div><div style="align-self:center;color:var(--ink)">'+compass('#6e6e73',150)+'</div></div>';
   h+='<div class="card"><h3>Olas</h3><div><span class="num" style="font-size:64px;line-height:64px">'+olas(D.olas_m)+'</span><span style="font-size:24px;font-weight:600;margin-left:6px">m</span></div><div class="sub">Periodo de '+esc(g('wave_period'))+' s</div></div>';
-  h+='<div class="card"><h3>Temperatura</h3><div><span class="num" style="font-size:64px;line-height:64px">'+esc(g('temp_c'))+'°</span></div><div class="sub">Agua a '+esc(g('agua_c'))+'° · sensación '+esc(g('feels_like'))+'°</div></div>';
+  h+='<div class="card"><h3>Temperatura</h3><div><span class="num" style="font-size:64px;line-height:64px">'+esc(g('temp_c'))+'°</span></div><div class="sub">Agua a '+esc(g('agua_c'))+'° · sensación '+esc(g('feels_like'))+'° · UV '+esc(g('uv_index'))+'</div></div>';
   h+='<div class="card k-'+pk+'"><h3>Presión</h3><div class="c"><span class="num" style="font-size:52px;line-height:56px">'+esc(g('presion_hpa'))+'</span><span style="font-size:20px;font-weight:600;margin-left:6px">hPa '+esc(g('presion_flecha',''))+'</span></div><div class="sub">'+esc(g('presion_interpretacion',''))+'</div></div>';
-  h+='<div class="card"><h3>Índice UV</h3><div><span class="num" style="font-size:64px;line-height:64px">'+esc(g('uv_index'))+'</span></div><div class="sub">'+esc(g('uv_descripcion',''))+'</div></div>';
+  var ci=confInfo();h+='<div class="card"><h3>Índice de confort</h3><div><span class="num" style="font-size:64px;line-height:64px;color:'+ci.col+'">'+ci.c+'</span><span style="font-size:24px;font-weight:600;margin-left:6px">/10</span></div><div class="sub">'+ci.desc+(D.confianza_texto?' · '+esc(D.confianza_texto):'')+'</div></div>';
   h+='<div class="card dark" id="calas" style="grid-column:span 2"><h3>Cala recomendada</h3><div><div class="num" style="font-size:44px;line-height:48px">'+esc(g('cala_recomendada'))+'</div><div class="sub" style="margin-top:8px">Protegida de '+esc(g('cala_proteccion'))+'. '+esc(g('cala_fondeo',''))+'. Ocupación '+esc(String(g('ocupacion_cala_recomendada','')).toLowerCase())+'.</div></div><div class="sub">'+(D.cala_restaurante?'Restaurante: '+esc(D.cala_restaurante):'')+'</div></div>';
   h+='</div>';
   h+='<section class="sec" id="mas"><h2>Todos los datos de hoy</h2><p class="lead">Confort, gasoil, barcos, destinos, travesías y fuentes.</p><div class="mgrid">'+masHtml('pc')+'</div><div class="tgrid">'+textHtml('pc')+'</div></section>';
@@ -328,7 +354,7 @@ function renderTablet(){
   var k=decKey(), v=viento(), pk=presKey(), h='';
   h+='<div class="v-tablet k-'+k+'"><header><div class="t"><b>HALCÓN</b><span>'+esc(cap(g('parte_fecha','')))+'</span></div><div class="tabs">'+tabBtn('hoy','Hoy')+tabBtn('dias','15 días')+tabBtn('calas','Calas')+tabBtn('mas','Todos los datos')+'<a href="halcon_historico.html">Histórico</a></div></header>'+alertaHtml();
   if(tab==='hoy'){
-    h+='<main><div class="col" style="width:min(420px,40%)"><div class="card" style="flex:1.45"><h3>Decisión de hoy</h3><div><div class="num c big'+(DEC[k].w.length>7?' long':'')+'">'+DEC[k].w+'</div><div style="font-size:19px;line-height:27px;color:var(--mut);margin-top:14px">'+esc(cut(D.semaforo_razon,120))+'</div></div><div><button class="btn" data-tab="mas">Todos los datos</button></div></div>';
+    h+='<main><div class="col" style="width:min(420px,40%)"><div class="card" style="flex:1.45"><h3>Decisión de hoy</h3><div><div class="num c big'+(DEC[k].w.length>7?' long':'')+'">'+DEC[k].w+'</div><div style="font-size:19px;line-height:27px;color:var(--mut);margin-top:14px">'+esc(cut(D.semaforo_razon,120))+'</div><div class="cfb">Confort <b style="color:'+confInfo().col+'">'+confInfo().c+'</b>/10 · '+confInfo().desc+'</div></div><div><button class="btn" data-tab="mas">Todos los datos</button></div></div>';
     h+='<div class="card" style="flex:1"><h3>Cala recomendada</h3><div><div class="num" style="font-size:36px;line-height:40px;letter-spacing:-.02em">'+esc(g('cala_recomendada'))+'</div><div class="sub" style="margin-top:6px">Protegida de '+esc(g('cala_proteccion'))+'. Ocupación '+esc(String(g('ocupacion_cala_recomendada','')).toLowerCase())+'.</div></div></div></div>';
     h+='<div class="col" style="flex:1"><div class="grid2" style="flex:1.7;min-height:0">';
     h+='<div class="card"><h3>Viento</h3><div><span class="num" style="font-size:80px;line-height:80px">'+esc(v.bft)+'</span><span style="font-size:24px;font-weight:600;margin-left:6px">Bft</span></div><div class="sub">'+esc(v.dir)+(v.racha?' · '+esc(v.racha):'')+'</div></div>';
@@ -357,36 +383,25 @@ function renderTablet(){
 }
 
 /* ============ TV ============ */
-var PANTALLAS=2;
+var PANTALLAS=1;
 function renderTV(){
-  var k=decKey(), v=viento(), pk=presKey(), h='<div class="v-tv k-'+k+'"><header><b>HALCÓN</b><span>'+esc(cap(g('parte_fecha','')))+'</span></header>';
+  var k=decKey(), v=viento(), pk=presKey(), h='<div class="v-tv k-'+k+' one"><header><b>HALCÓN</b><span>'+esc(cap(g('parte_fecha','')))+'</span></header>';
   var al=alertaHtml();
-  if(pantalla===0){
-    h+='<section><div class="eb">'+DEC[k].w+'</div><h1 style="font-size:104px;line-height:108px">'+DEC[k].h+'</h1><p class="lead" style="font-size:32px;line-height:42px">'+esc(cut(D.semaforo_razon,130))+'</p></section>'+al;
-    h+='<section class="m4"><div class="m"><h3>Viento</h3><div class="v num">'+esc(v.bft)+'<small>Bft</small></div><p>'+esc(v.dir)+'</p></div>';
-    h+='<div class="m"><h3>Olas</h3><div class="v num">'+olas(D.olas_m)+'<small>m</small></div><p>Periodo de '+esc(g('wave_period'))+' s</p></div>';
-    h+='<div class="m"><h3>Temperatura</h3><div class="v num">'+esc(g('temp_c'))+'°</div><p>Agua a '+esc(g('agua_c'))+'°</p></div>';
-    h+='<div class="m k-'+pk+'"><h3>Presión</h3><div class="v num c" style="font-size:96px">'+esc(g('presion_hpa'))+'<small>'+esc(g('presion_flecha',''))+'</small></div><p>hPa · '+esc(g('presion_tendencia',''))+'</p></div></section>';
-    var mc=masCards(), pick=[0,2,3,4,6,7,8];
-    h+='<section class="mini">';
-    pick.forEach(function(ix){var x=mc[ix];if(!x)return;h+='<div class="m'+(x.k?' k-'+x.k:'')+'"><h3>'+x.t+'</h3><div class="v num">'+x.v+(x.u?'<small>'+x.u+'</small>':'')+'</div><p>'+x.s+'</p></div>'});
-    h+='</section>';
-  } else {
-    h+='<section><h2 style="font-size:60px;line-height:64px">Próximos días</h2></section>'+al;
-    h+='<section class="d8x">';
-    dias8(1,8).forEach(function(i){var kk=dayKey(i);var dr=dayF(i,'wind_dir'),tp=dayF(i,'temp'),ll=dayF(i,'lluvia_pct');
-      h+='<div class="k-'+kk+'"><div class="n">'+esc(dayN(i))+' '+wi(i)+'</div><div class="e">'+dayLbl(kk)+(dayF(i,'optimal')?' ★':'')+'</div><div class="b">'+esc(dayF(i,'beaufort'))+'<span class="s"> Bft</span></div><div class="s">'+olas(dayF(i,'olas_m'))+' m'+(vacio(tp)?'':' · '+esc(tp)+'°')+'</div><div class="s">'+(vacio(dr)?'':esc(dr))+(!vacio(ll)&&+ll>0?' · '+esc(ll)+'%':'')+'</div></div>'});
-    h+='</section><section><div class="t7">';
-    dias8(9,7).forEach(function(i){var kk=dayKey(i);h+='<div class="k-'+kk+'"><i></i>'+esc(dayN(i))+' · '+esc(dayF(i,'beaufort'))+' Bft</div>'});
-    h+='</div></section>';
-    h+='<section class="cala3"><div class="m"><h3>Cala recomendada</h3><div class="v num" style="font-size:60px;line-height:64px">'+esc(g('cala_recomendada'))+'</div><p>Protegida de '+esc(g('cala_proteccion'))+'. Ocupación '+esc(String(g('ocupacion_cala_recomendada','')).toLowerCase())+(D.cala_restaurante?' · '+esc(D.cala_restaurante):'')+'</p></div>';
-    h+='<div class="m"><h3>Travesía recomendada</h3><div class="v num" style="font-size:60px;line-height:64px">'+esc(g('travesia_recomendada'))+'</div><p>'+esc(cut(g('travesia_porque',''),90))+'</p></div>';
-    h+='<div class="m"><h3>Salir y volver</h3><div class="v num" style="font-size:60px;line-height:64px">'+esc(g('ventana_inicio'))+' a '+esc(g('ventana_fin'))+'</div><p>Amanecer '+esc(g('sunrise_time'))+' · Atardecer '+esc(g('sunset_time'))+'</p></div></section>';
-  }
-  h+='<footer class="dots">';
-  for(var i=0;i<PANTALLAS;i++)h+='<i class="'+(i===pantalla?'on':'')+'"></i>';
-  h+='<span>Pantalla '+(pantalla+1)+' de '+PANTALLAS+' · cambia sola cada 20 segundos</span></footer></div>';
-  return h;
+  h+='<section><div class="eb">'+DEC[k].w+'</div><h1>'+DEC[k].h+'</h1><p class="lead">'+esc(cut(D.semaforo_razon,110))+'</p></section>'+al;
+  h+='<section class="m4"><div class="m"><h3>Viento</h3><div class="v num">'+esc(v.bft)+'<small>Bft</small></div><p>'+esc(v.dir)+'</p></div>';
+  h+='<div class="m"><h3>Olas</h3><div class="v num">'+olas(D.olas_m)+'<small>m</small></div><p>Periodo de '+esc(g('wave_period'))+' s</p></div>';
+  h+='<div class="m"><h3>Temperatura</h3><div class="v num">'+esc(g('temp_c'))+'°</div><p>Agua a '+esc(g('agua_c'))+'°</p></div>';
+  h+='<div class="m k-'+pk+'"><h3>Presión</h3><div class="v num c">'+esc(g('presion_hpa'))+'<small>'+esc(g('presion_flecha',''))+'</small></div><p>hPa · '+esc(g('presion_tendencia',''))+'</p></div></section>';
+  var mc=masCards(), pick=[0,2,3,4,6,7,8];
+  h+='<section class="mini">';
+  pick.forEach(function(ix){var x=mc[ix];if(!x)return;var sh={'Índice de confort':'Confort','Gasoil · Repsol Andratx':'Gasoil','Regreso antes de':'Regreso','Barcos en la zona':'Barcos'};h+='<div class="m'+(x.k?' k-'+x.k:'')+'"><h3>'+(sh[x.t]||x.t)+'</h3><div class="v num">'+x.v+(x.u?'<small>'+x.u+'</small>':'')+'</div></div>'});
+  h+='</section><section class="d8x">';
+  dias8(1,8).forEach(function(i){var kk=dayKey(i);var tp=dayF(i,'temp');
+    h+='<div class="k-'+kk+'"><div class="n">'+esc(dayN(i))+' '+wi(i)+'</div><div class="e">'+dayLbl(kk)+(dayF(i,'optimal')?' ★':'')+'</div><div class="b">'+esc(dayF(i,'beaufort'))+'<span class="s"> Bft</span></div><div class="s">'+olas(dayF(i,'olas_m'))+' m'+(vacio(tp)?'':' · '+esc(tp)+'°')+'</div></div>'});
+  h+='</section><section class="cala3"><div class="m"><h3>Cala recomendada</h3><div class="v num">'+esc(g('cala_recomendada'))+'</div></div>';
+  h+='<div class="m"><h3>Travesía</h3><div class="v num">'+esc(g('travesia_recomendada'))+'</div></div>';
+  h+='<div class="m"><h3>Amanecer · Atardecer</h3><div class="v num">'+esc(g('sunrise_time'))+' · '+esc(g('sunset_time'))+'</div></div></section>';
+  return h+'</div>';
 }
 function fitTV(){var e=document.querySelector('.v-tv');if(!e)return;var s=Math.min(innerWidth/1920,innerHeight/1080);e.style.transform='translate(-50%,-50%) scale('+s+')'}
 
