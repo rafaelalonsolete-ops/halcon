@@ -253,7 +253,7 @@ function viento(){return {bft:g('viento_bft'),dir:dirNombre(D.viento_dir),racha:
 function dias8(i0,n){var a=[];for(var i=i0;i<i0+n;i++)a.push(i);return a}
 
 
-var CONF_COL=['#e74c3c','#e74c3c','#c0392b','#e67e22','#e67e22','#f39c12','#f1c40f','#2ecc71','#27ae60','#1abc9c','#16a085'];
+var CONF_COL=['var(--bad)','var(--bad)','var(--bad)','var(--bad)','var(--warn)','var(--warn)','var(--warn)','var(--ok)','var(--ok)','var(--ok)','var(--ok)'];
 var CONF_DESC=['Peligroso','Muy malo','Malo','Limitado','Aceptable','Moderado','Bueno','Muy bueno','Excelente','Excepcional','Perfecto'];
 function vacio(x){return x===undefined||x===null||x===''}
 function wi(i){var ic=dayF(i,'icon');return ic?'<span class="wi">'+esc(ic)+'</span>':''}
