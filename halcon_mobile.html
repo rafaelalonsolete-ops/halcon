@@ -235,8 +235,8 @@ function cap(s){s=String(s||'');return s.charAt(0).toUpperCase()+s.slice(1)}
 function dirNombre(x){return NOMBRES[x]||x||'—'}
 function decKey(){
   if(D.forecast_day1_beaufort!==undefined&&D.forecast_day1_beaufort!==''&&D.forecast_day1_beaufort!==null)return dayKey(1);
-  var b=+D.viento_bft||0,r=Math.max(+D.wind_gust_beaufort||0,b);
-  if(b>=4)return 'n'; if(b===3&&r>=4)return 'p'; return 's';
+  var b=+D.viento_bft||0,r=Math.max(+D.wind_gust_beaufort||0,b),o=parseFloat(D.olas_m)||0;
+  if(b>=4||o>=2.5)return 'n'; if((b===3&&r>=4)||o>2)return 'p'; return 's';
 }
 function avisoCambio(){
   var k=decKey(),prev=null;
@@ -252,7 +252,7 @@ function mostrarCambio(a,b){
   el.className='on';clearTimeout(chgTimer);chgTimer=setTimeout(function(){el.className=''},120000);
 }
 var DEC={s:{w:'Salir',h:'Hoy se puede salir.'},p:{w:'Precaución',h:'Hoy, con precaución.'},n:{w:'No salir',h:'Hoy mejor no salir.'}};
-function dayKey(i){var b=+D['forecast_day'+i+'_beaufort']||0,r=+D['forecast_day'+i+'_rafaga_bft']||b;if(b>=4)return 'n';if(b===3&&r>=4)return 'p';return 's'}
+function dayKey(i){var b=+D['forecast_day'+i+'_beaufort']||0,r=+D['forecast_day'+i+'_rafaga_bft']||b,o=parseFloat(D['forecast_day'+i+'_olas_m'])||0;if(b>=4||o>=2.5)return 'n';if((b===3&&r>=4)||o>2)return 'p';return 's'}
 function dayLbl(k){return DEC[k].w}
 function dayN(i){return i===1?'Hoy':(DIAS[String(D['forecast_day'+i+'_day']).toUpperCase()]||D['forecast_day'+i+'_day']||'—')}
 function dayF(i,f){return D['forecast_day'+i+'_'+f]}
