@@ -3,9 +3,9 @@
 /* ============ ¿HACIA DÓNDE SALGO? (4ª vista) ============ */
 /* Reglas que se pueden cambiar aquí (todas por validar con Rafael): */
 var RB_HORA_SALIDA='11–12', RB_HORA_VUELTA='18–19';
-var RB_KN=18, RB_LNM=10.4;              /* velocidad de crucero (nudos) y litros por milla (dos motores) */
+var RB_KN=16, RB_LNM=10.4;              /* velocidad de crucero (nudos) y litros por milla (dos motores) */
 var RB_PESO_ABRIGO=0.7, RB_PESO_CERCANIA=0.3;
-var RB_FONDEO_OK=1.0, RB_FONDEO_MAX=1.5; /* olas (m) dentro de la cala: hasta 1,0 bien; 1,0–1,5 incómodo; más de 1,5 no fondear */
+var RB_FONDEO_OK=0.5, RB_FONDEO_MAX=1.0; /* olas (m) dentro de la cala: hasta 0,5 bien; 0,5–1,0 incómodo; más de 1,0 no fondear */
 var RB_DIRS=['N','NE','E','SE','S','SW','W','NW'];
 var RB_NOM={N:'norte',NE:'nordeste',E:'este',SE:'sureste',S:'sur',SW:'suroeste',W:'oeste',NW:'noroeste'};
 /* Cuánto protege cada rumbo según de dónde sopla el viento (N,NE,E,SE,S,SW,W,NW). 0 = nada, 1 = mucho. */
