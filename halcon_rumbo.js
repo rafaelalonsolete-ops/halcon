@@ -23,8 +23,8 @@ var RB_CALAS=[
   ['Playa de la Romana',4.1,'N,NE','SE','','Arena poco profunda'],
   ['Cala d\u2019en Guixar',4.1,'N,NE','SE','','Arena 3-4 m'],
   ['Cala Blanca',4.6,'N,NE','SE','Chiringuito de temporada','Arena 3-4 m'],
-  ['Santa Ponça',6.5,'N,NE,E,NW','SE','Varios restaurantes','Arena 4-6 m',1],
-  ['Cala Portals Vells',7.2,'N,NW,W,SW,S','SE','Chiringuito de temporada','Arena y algas 4-5 m'],
+  ['Santa Ponça',6.5,'N,NE,E,SE,S','SE','Varios restaurantes','Arena 4-6 m, buen agarre; arrecife en medio de la bahía',1],
+  ['Cala Portals Vells',7.2,'N,S,W','SE','Chiringuito de temporada','Arena y posidonia cerca de la orilla 4-12 m'],
   ['Cala Conills',2.3,'N,NE','NW','Restaurante Cala Conills','Arena 3-5 m'],
   ['Cala Crisca',2.4,'N,NE','NW','','Roca 3 m'],
   ['Cala Xada',2.5,'N,NE','NW','','Roca 3 m'],
@@ -32,10 +32,10 @@ var RB_CALAS=[
   ['Cala cas Xeremier',2.6,'N,NE','NW','','Roca 3 m'],
   ['Cala en Basset',3.1,'N,NE','NW','','Roca 3 m'],
   ['Cala ses Ortigues',3.1,'N,NE','NW','','Roca 3 m'],
-  ['Cala Estellencs',8.0,'N,NE','NW','Bar pequeño','Roca 4 m'],
-  ['Cala Banyalbufar',10.8,'N,NE','NW','','Roca 3 m'],
-  ['Cala sa Foradada',14.4,'N,NE,NW','NW','Na Foradada','Roca y arena 4-6 m'],
-  ['Cala Deià',17.2,'N,NE,W,NW','NW','Ca\u2019s Patró March','Roca 4-6 m']
+  ['Cala Estellencs',8.0,'S,SE,SW,E','NW','Bar pequeño','Roca 4 m; costa norte, solo de día y con buen tiempo'],
+  ['Cala Banyalbufar',10.8,'S,SE,SW,E','NW','','Roca 3 m; costa norte, solo de día y con buen tiempo'],
+  ['Cala sa Foradada',14.4,'NE,E,SE,S','NW','Na Foradada','Roca y arena 4-6 m; agarre regular: parada para comer'],
+  ['Cala Deià',17.2,'S,SE,SW,E','NW','Ca\u2019s Patró March','Roca 4-6 m; costa norte, solo de día y con buen tiempo']
 ].map(function(a){return {n:a[0],nm:a[1],p:a[2].split(','),r:a[3],rest:a[4],f:a[5],est:!!a[6]}});
 var RB_RUMBOS={
   NW:{nom:'Noroeste',lugares:'Sant Elm · Dragonera · Sóller',corto:'NO'},
