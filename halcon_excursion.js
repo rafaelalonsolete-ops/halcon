@@ -26,7 +26,7 @@
 document.head.appendChild(s)})();
 
 /* ---------- reglas (todas por validar con Rafael) ---------- */
-var EX_KN=18, EX_LNM=10.4, EX_EXTRA_NM=3;           /* velocidad, litros por milla, millas de entrada y salida de puerto */
+var EX_KN=16, EX_LNM=10.4, EX_EXTRA_NM=3, EX_FON_OK=0.5, EX_FON_MAX=1.0;           /* velocidad, litros por milla, millas de entrada y salida de puerto */
 var EX_LARGA=40;                                      /* travesías de más de 40 nm: olas más estrictas */
 var EX_DIRS=['N','NE','E','SE','S','SW','W','NW'];
 var EX_NOM={N:'norte',NE:'nordeste',E:'este',SE:'sureste',S:'sur',SW:'suroeste',W:'oeste',NW:'noroeste'};
@@ -181,7 +181,7 @@ function exNight(hubId,stageOrDest,day){
   var list=hub.an.map(function(an){
     var prot=Math.min.apply(null,dirs.map(function(d){return exProt(an,d)})),sh=prot/10;
     var bE=Math.round(bMax*(1-0.5*sh)),oE=hsMax*(1-0.6*sh);
-    var fk=(oE>1.5||bE>=5)?2:((oE>1.0||bE>=4)?1:0);
+    var fk=(oE>EX_FON_MAX||bE>=5)?2:((oE>EX_FON_OK||bE>=4)?1:0);
     var nota=Math.round((0.7*prot+0.3*exDistPts(an.nm))*10)/10;
     return {an:an,prot:prot,nota:nota,rank:nota-(an.v?0:1),bE:bE,oE:oE,fk:fk}});
   var dayOnly=list.filter(function(x){return x.an.t==='dia'});list=list.filter(function(x){return x.an.t!=='dia'});
@@ -295,7 +295,7 @@ function exRender(){
    '<li>Semáforo como el del parte: 4 Bft o más u olas de 2,5 m o más, no salir; 3 Bft con rachas de 4, olas de más de 2 m o rachas de 6, precaución. En travesías de más de '+EX_LARGA+' nm los límites de olas bajan a 2,0 y 1,5 m.</li>'+
    '<li>Las olas de proa cuentan un 25 % más, las de través un 10 % más y las de popa un 5 % menos. La vuelta se calcula aparte, con el rumbo contrario.</li>'+
    '<li>Hora de salida: la mejor entre las 7 y las 12 h que permita llegar de día (media hora antes de anochecer).</li>'+
-   '<li>Noches: se mira el viento y las olas entre las 20 y las 08 h en el destino; cada fondeadero puntúa 70 % abrigo y 30 % cercanía. Fondear: bien hasta 1,0 m de olas dentro de la cala, incómodo hasta 1,5 m, y no por encima; 4 Bft ya es incómodo y 5 Bft no. Si ninguno vale, se propone puerto.</li>'+
+   '<li>Noches: se mira el viento y las olas entre las 20 y las 08 h en el destino; cada fondeadero puntúa 70 % abrigo y 30 % cercanía. Fondear: bien hasta '+exF1(EX_FON_OK)+' m de olas dentro de la cala, incómodo hasta '+exF1(EX_FON_MAX)+' m, y no por encima; 4 Bft ya es incómodo y 5 Bft no. Si ninguno vale, se propone puerto.</li>'+
    '<li>El plan es tan bueno como su peor día. Los destinos de Menorca prueban también la escala en Pollença/Formentor y eligen la mejor combinación.</li>'+
    '<li>Rutas y fondeaderos son aproximados y mis estimaciones de abrigo están por validar: confirma siempre con la carta, el plotter y una guía local antes de salir.</li></ul></details>';
   return h+'</div></div>'}
