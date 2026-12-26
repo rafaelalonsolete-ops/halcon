@@ -1,0 +1,35 @@
+name: Calibración pronóstico vs boya
+
+on:
+  schedule:
+    - cron: '12 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: calibracion
+  cancel-in-progress: false
+
+jobs:
+  registrar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Leer boya y guardar pronóstico
+        run: |
+          python calibracion/registrar.py
+          python calibracion/resumen.py
+      - name: Guardar en el repositorio
+        run: |
+          git config user.name "halcon-calibracion"
+          git config user.email "actions@users.noreply.github.com"
+          git add calibracion
+          if git diff --cached --quiet; then echo "Sin cambios"; exit 0; fi
+          git commit -m "Calibración: lectura boya Dragonera"
+          git pull --rebase origin main
+          git push
