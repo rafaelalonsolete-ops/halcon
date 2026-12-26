@@ -217,10 +217,11 @@ body.tv-mode #chg{font-size:38px;line-height:48px;padding:22px 40px;border-radiu
 <body>
 <div id="app"></div>
 <div id="sw" role="group" aria-label="Cambiar de vista">
-<button data-v="pc">Móvil</button><button data-v="tablet">Tablet</button><button data-v="tv">TV</button><button data-v="rumbo">¿Hacia dónde?</button>
+<button data-v="pc">Móvil</button><button data-v="tablet">Tablet</button><button data-v="tv">TV</button><button data-v="rumbo">¿Hacia dónde?</button><button data-v="excursion">Excursión</button>
 </div>
 
 <script src="halcon_rumbo.js?v=20261225"></script>
+<script src="halcon_excursion.js?v=20261226"></script>
 <script>
 /* ============ utilidades ============ */
 var D=null, vista=null, tab='hoy', pantalla=0, rotTimer=null, swTimer=null;
@@ -463,14 +464,14 @@ function auto(){
   return 'pc';
 }
 function elegida(){
-  var q=(location.search.match(/[?&]vista=(pc|movil|tablet|tv|rumbo)/)||[])[1];if(q==='movil')q='pc';
-  if(q){if(q!=='rumbo'){try{localStorage.setItem('halcon_vista',q)}catch(e){}}return q}
+  var q=(location.search.match(/[?&]vista=(pc|movil|tablet|tv|rumbo|excursion)/)||[])[1];if(q==='movil')q='pc';
+  if(q){if(q!=='rumbo'&&q!=='excursion'){try{localStorage.setItem('halcon_vista',q)}catch(e){}}return q}
   try{var s=localStorage.getItem('halcon_vista');if(s==='pc'||s==='tablet'||s==='tv')return s}catch(e){}
   return auto();
 }
 function setVista(v,guardar){
   vista=v; document.body.classList.toggle('tv-mode',v==='tv');document.body.style.background='#000';
-  if(guardar&&v!=='rumbo'){try{localStorage.setItem('halcon_vista',v)}catch(e){}}
+  if(guardar&&v!=='rumbo'&&v!=='excursion'){try{localStorage.setItem('halcon_vista',v)}catch(e){}}
   clearInterval(rotTimer);
   if(v==='tv'){pantalla=0;rotTimer=setInterval(function(){pantalla=(pantalla+1)%PANTALLAS;pintar()},20000)}
   pintar(); mostrarSw();
@@ -478,7 +479,7 @@ function setVista(v,guardar){
 function pintar(){
   if(!D)return;
   var app=document.getElementById('app');
-  app.innerHTML=vista==='tv'?renderTV():(vista==='tablet'?renderTablet():(vista==='rumbo'&&window.renderRumbo?renderRumbo():renderPC()));
+  app.innerHTML=vista==='tv'?renderTV():(vista==='tablet'?renderTablet():(vista==='rumbo'&&window.renderRumbo?renderRumbo():(vista==='excursion'&&window.renderExcursion?renderExcursion():renderPC())));
   document.title='HALCÓN · '+DEC[decKey()].w;
   document.querySelectorAll('#sw button').forEach(function(b){b.classList.toggle('on',b.dataset.v===vista)});
   document.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;pintar()}});
@@ -486,12 +487,12 @@ function pintar(){
 }
 function mostrarSw(){
   var s=document.getElementById('sw');s.classList.remove('hide');clearTimeout(swTimer);
-  if(vista!=='pc'&&vista!=='rumbo')swTimer=setTimeout(function(){s.classList.add('hide')},5000);
+  if(vista!=='pc'&&vista!=='rumbo'&&vista!=='excursion')swTimer=setTimeout(function(){s.classList.add('hide')},5000);
 }
 document.querySelectorAll('#sw button').forEach(function(b){b.onclick=function(){setVista(b.dataset.v,true)}});
 ['mousemove','keydown','touchstart'].forEach(function(ev){addEventListener(ev,mostrarSw,{passive:true})});
 addEventListener('keydown',function(e){
-  if(e.key==='1')setVista('pc',true);else if(e.key==='2')setVista('tablet',true);else if(e.key==='3')setVista('tv',true);else if(e.key==='4')setVista('rumbo',true);
+  if(e.key==='1')setVista('pc',true);else if(e.key==='2')setVista('tablet',true);else if(e.key==='3')setVista('tv',true);else if(e.key==='4')setVista('rumbo',true);else if(e.key==='5')setVista('excursion',true);
   else if(vista==='tv'&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){pantalla=(pantalla+(e.key==='ArrowRight'?1:PANTALLAS-1))%PANTALLAS;pintar()}
 });
 addEventListener('resize',fitTV);
