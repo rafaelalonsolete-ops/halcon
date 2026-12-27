@@ -1,28 +1,28 @@
 {
- "actualizado": "2026-12-27T13:03Z",
+ "actualizado": "2026-12-27T19:40Z",
  "boya": "Dragonera (Puertos del Estado, 2820)",
- "lecturas": 5,
+ "lecturas": 6,
  "pronosticos_guardados": 2,
  "lecturas_viento_cero_ignoradas": 1,
  "nota": "sesgo = pronostico - medido. Clases viento: hasta 3 Bft / 4 Bft / 5+ ; olas: <1 / 1-2 / >2 m",
  "lead": {
   "0": {
-   "n": 5,
+   "n": 6,
    "mae_viento_kn": 2.5,
    "sesgo_viento_kn": 2.5,
-   "acierto_clase_viento": 0.75,
-   "mae_olas_m": 0.09,
-   "sesgo_olas_m": 0.07,
-   "acierto_clase_olas": 1.0
+   "acierto_clase_viento": 0.6,
+   "mae_olas_m": 0.11,
+   "sesgo_olas_m": 0.09,
+   "acierto_clase_olas": 0.83
   },
   "1": {
-   "n": 2,
+   "n": 3,
    "mae_viento_kn": 6.0,
-   "sesgo_viento_kn": 6.0,
-   "acierto_clase_viento": 1.0,
-   "mae_olas_m": 0.06,
-   "sesgo_olas_m": 0.06,
-   "acierto_clase_olas": 1.0
+   "sesgo_viento_kn": 2.0,
+   "acierto_clase_viento": 0.67,
+   "mae_olas_m": 0.1,
+   "sesgo_olas_m": 0.1,
+   "acierto_clase_olas": 0.67
   }
  }
 }
