@@ -24,6 +24,7 @@ jobs:
       - name: Comprobar y, si hace falta, reparar data.json
         run: python tools/reparar_data_json.py data.json
       - name: Guardar la reparación (solo si la hubo)
+        id: guardar
         run: |
           git config user.name "halcon-vigilante"
           git config user.email "actions@users.noreply.github.com"
@@ -32,3 +33,21 @@ jobs:
           git commit -m "data.json: reparado automaticamente (N/D mal escrito); copia del roto en backup/"
           git pull --rebase origin main
           git push
+          echo "reparado=si" >> "$GITHUB_OUTPUT"
+      - name: Avisar por Telegram (solo si repara o falla)
+        if: always() && (steps.guardar.outputs.reparado == 'si' || job.status == 'failure')
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          REPARADO: ${{ steps.guardar.outputs.reparado }}
+        run: |
+          if [ -z "$TG_TOKEN" ] || [ -z "$TG_CHAT" ]; then
+            echo "Sin secretos de Telegram configurados: no se avisa."
+            exit 0
+          fi
+          if [ "$REPARADO" = "si" ]; then
+            MSG="HALCON: el data.json de hoy salio roto (N/D mal escrito). Ya esta reparado y hay copia en backup/. Conviene mirar el modulo 52 de Make."
+          else
+            MSG="HALCON: el data.json esta roto y NO se pudo reparar solo. El panel puede fallar. Revisa el repositorio."
+          fi
+          curl -s -o /dev/null --max-time 20 "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" --data-urlencode "chat_id=${TG_CHAT}" --data-urlencode "text=${MSG}" || true
