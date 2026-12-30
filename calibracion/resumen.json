@@ -1,46 +1,55 @@
 {
- "actualizado": "2026-12-29T23:29Z",
+ "actualizado": "2026-12-30T06:08Z",
  "boya": "Dragonera (Puertos del Estado, 2820)",
- "lecturas": 12,
- "pronosticos_guardados": 4,
+ "lecturas": 13,
+ "pronosticos_guardados": 5,
  "lecturas_viento_cero_ignoradas": 2,
  "nota": "sesgo = pronostico - medido. Clases viento: hasta 3 Bft / 4 Bft / 5+ ; olas: <1 / 1-2 / >2 m",
  "lead": {
   "0": {
-   "n": 12,
+   "n": 13,
    "mae_viento_kn": 2.0,
-   "sesgo_viento_kn": 1.5,
-   "acierto_clase_viento": 0.8,
-   "mae_olas_m": 0.16,
-   "sesgo_olas_m": -0.06,
-   "acierto_clase_olas": 0.83
+   "sesgo_viento_kn": 1.1,
+   "acierto_clase_viento": 0.82,
+   "mae_olas_m": 0.17,
+   "sesgo_olas_m": -0.07,
+   "acierto_clase_olas": 0.85
   },
   "1": {
-   "n": 9,
-   "mae_viento_kn": 3.8,
-   "sesgo_viento_kn": 1.8,
-   "acierto_clase_viento": 0.88,
+   "n": 10,
+   "mae_viento_kn": 3.5,
+   "sesgo_viento_kn": 1.5,
+   "acierto_clase_viento": 0.89,
    "mae_olas_m": 0.2,
-   "sesgo_olas_m": -0.13,
-   "acierto_clase_olas": 0.67
+   "sesgo_olas_m": -0.14,
+   "acierto_clase_olas": 0.7
   },
   "2": {
-   "n": 6,
+   "n": 7,
    "mae_viento_kn": 1.5,
-   "sesgo_viento_kn": -0.0,
-   "acierto_clase_viento": 1.0,
-   "mae_olas_m": 0.26,
+   "sesgo_viento_kn": 0.2,
+   "acierto_clase_viento": 0.83,
+   "mae_olas_m": 0.25,
    "sesgo_olas_m": -0.24,
-   "acierto_clase_olas": 0.67
+   "acierto_clase_olas": 0.71
   },
   "3": {
-   "n": 3,
-   "mae_viento_kn": 5.4,
-   "sesgo_viento_kn": 5.4,
+   "n": 4,
+   "mae_viento_kn": 3.7,
+   "sesgo_viento_kn": 3.7,
    "acierto_clase_viento": 1.0,
-   "mae_olas_m": 0.43,
-   "sesgo_olas_m": -0.43,
-   "acierto_clase_olas": 0.33
+   "mae_olas_m": 0.37,
+   "sesgo_olas_m": -0.37,
+   "acierto_clase_olas": 0.5
+  },
+  "4": {
+   "n": 1,
+   "mae_viento_kn": 0.4,
+   "sesgo_viento_kn": -0.4,
+   "acierto_clase_viento": 1.0,
+   "mae_olas_m": 0.0,
+   "sesgo_olas_m": 0.0,
+   "acierto_clase_olas": 1.0
   }
  }
 }
