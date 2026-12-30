@@ -2,7 +2,7 @@ name: Calibración pronóstico vs boya
 
 on:
   schedule:
-    - cron: '12 */3 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 permissions:
