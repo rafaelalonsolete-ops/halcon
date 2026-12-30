@@ -136,7 +136,7 @@ function exLoad(){
       pts[k]={t:h.time,ws:h.wind_speed_10m,wg:h.wind_gusts_10m,wd:h.wind_direction_10m,hs:hm.wave_height||null,hd:hm.wave_direction||null,hp:hm.wave_period||null};n++});
     if(n<ids.length)throw new Error('faltan puntos');
     var t0=pts[ids[0]].t[0];EX.fc={pts:pts,date0:t0.slice(0,10),nd:Math.floor(pts[ids[0]].t.length/24),src:'api',marine:!!m,upd:new Date()};
-    EX.st='ok';exRedo()}).catch(function(e){exParte(String(e&&e.message||e))})}
+    EX.st='ok';exMmLoad();exRedo()}).catch(function(e){exParte(String(e&&e.message||e))})}
 function exParte(why){
   /* plan B: valores diarios del parte para todos los puntos */
   try{
@@ -155,6 +155,19 @@ function exParte(why){
     EX.fc={pts:pts,date0:d0,nd:nd,src:'parte',marine:true,upd:new Date(),why:why};EX.st='parte';
   }catch(e){EX.st='error';EX.msg=String(e.message||e)}
   exRedo()}
+function exMmLoad(){if(EX.mm!==undefined)return;EX.mm=null;
+  exFetchJson('prevision_multimodelo.json?v='+Date.now(),12000).then(function(j){EX.mm=(j&&j.puntos)?j:false;if(EX.mm)exRedo()}).catch(function(){EX.mm=false})}
+function exMmHtml(x){try{
+  if(!EX.mm||!EX.fc||EX.fc.src!=='api')return '';
+  var t=exDate(x.day),k=t.y+'-'+('0'+t.m).slice(-2)+'-'+('0'+t.d).slice(-2);
+  var id=(x.type==='estancia')?x.dest:(x.leg&&x.leg.b),P=EX.mm.puntos&&EX.mm.puntos[id];if(!P)return '';
+  var d=null;P.dias.forEach(function(q){if(q.d===k)d=q});if(!d)return '';
+  var s=[],n={ecmwf:'ECMWF',icon:'ICON',gfs:'GFS'};
+  if(d.modelos)Object.keys(n).forEach(function(c){if(d.modelos[c]!=null)s.push(n[c]+' '+d.modelos[c])});
+  var h='<div class="ex-row" style="opacity:.85">Otros modelos (viento máximo de día, en nudos): '+(s.join(' · ')||'sin datos')+'.';
+  if(d.ens)h+=' De '+d.ens.n+' escenarios, el '+d.ens.p_4bft+' % da 4 Bft o más y el '+d.ens.p_5bft+' % da 5 Bft o más.';
+  if(d.desacuerdo_kn>=6)h+=' <b>Los modelos no se ponen de acuerdo: tómalo con cautela.</b>';
+  return h+'</div>'}catch(e){return ''}}
 function exRedo(){if(typeof vista!=='undefined'&&vista==='excursion'&&typeof pintar==='function'){var y=window.pageYOffset;pintar();window.scrollTo(0,y)}}
 function exAt(id,hourIdx){
   var p=EX.fc.pts[id],i=Math.max(0,Math.min(p.ws.length-1,Math.round(hourIdx)));
@@ -281,7 +294,7 @@ function exDayHtml(x,p,idx){
     h+=exNightHtml(x.night,x.dest,'Noche',true)}
   else{h+='<div class="ex-ds">Travesía '+esc(nm(x.leg.a))+' → '+esc(nm(x.leg.b))+'</div></div><span class="ex-tag">'+EX_T[x.cls]+' · '+exF1(x.nota)+'</span></div>'+exLegHtml(x.leg);
     if(x.night)h+=exNightHtml(x.night,x.dest,'Noche en '+(x.dest==='POL'?'Pollença / Formentor':esc(exD(x.dest).n)))}
-  return h+'</div>'}
+  h+=exMmHtml(x);return h+'</div>'}
 
 function exRender(){
   var h='<div class="v-pc v-excur"><div class="ex-wrap"><div class="ex-eb">HALCÓN · Puerto de Andratx</div><h1>Excursión de varios días</h1>';
