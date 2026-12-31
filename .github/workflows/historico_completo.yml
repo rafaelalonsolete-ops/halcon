@@ -32,3 +32,13 @@ jobs:
           git commit -m "Historico completo y decision calculada"
           git pull --rebase origin main
           git push
+      - name: Avisar si la IA fue mas permisiva que la regla (falla a proposito)
+        run: |
+          python3 -I - <<'PY'
+          import json, sys
+          d = json.load(open('decision_calculada.json'))
+          if d.get('ia_mas_permisiva'):
+              print('ALERTA: la IA dijo', d.get('decision_ia'), 'y la regla dice', d.get('decision_formula'), '-', d.get('motivo_formula'))
+              sys.exit(1)
+          print('Decision coherente con la regla:', d.get('decision_ia'), '/', d.get('decision_formula'))
+          PY
