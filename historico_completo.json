@@ -1275,6 +1275,25 @@
    "fiabilidad_ia": 80.0,
    "coincide": true,
    "ia_mas_permisiva": false
+  },
+  {
+   "d": "2026-12-31",
+   "decision_ia": "NO_SALIR",
+   "decision_formula": "NO_SALIR",
+   "motivo_formula": "viento 4 Bft (4 o mas)",
+   "bft": 4.0,
+   "racha_bft": 6.0,
+   "viento_kmh": 45.0,
+   "racha_kmh": 60.0,
+   "viento_dir": "NO",
+   "olas_m": 1.17,
+   "olas_modelo_m": 1.04,
+   "boya_hs": 1.3,
+   "boya_tp": 5.0,
+   "periodo_s": 5.0,
+   "fiabilidad_ia": 80.0,
+   "coincide": true,
+   "ia_mas_permisiva": false
   }
  ]
 }
