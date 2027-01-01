@@ -1,0 +1,23 @@
+name: Vigilante del parte de hoy
+
+# Comprueba que el parte de hoy esta publicado. Si no, el flujo falla y GitHub avisa por correo.
+# Dos horarios por si GitHub omite uno (las tareas programadas no siempre se ejecutan).
+on:
+  schedule:
+    - cron: '50 8 * * *'
+    - cron: '50 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vigilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Comprobar el parte de hoy
+        run: python tools/vigilar_parte.py
