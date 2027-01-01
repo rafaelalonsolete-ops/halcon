@@ -1,73 +1,73 @@
 {
- "actualizado": "2027-01-01T12:48Z",
+ "actualizado": "2027-01-01T20:51Z",
  "boya": "Dragonera (Puertos del Estado, 2820)",
- "lecturas": 243,
+ "lecturas": 251,
  "pronosticos_guardados": 7,
  "lecturas_viento_cero_ignoradas": 10,
  "nota": "sesgo = pronostico - medido. Clases viento: hasta 3 Bft / 4 Bft / 5+ ; olas: <1 / 1-2 / >2 m",
  "lead": {
   "0": {
-   "n": 157,
+   "n": 165,
    "mae_viento_kn": 3.1,
-   "sesgo_viento_kn": 2.1,
+   "sesgo_viento_kn": 2.2,
    "acierto_clase_viento": 0.76,
-   "mae_olas_m": 0.2,
-   "sesgo_olas_m": -0.14,
+   "mae_olas_m": 0.21,
+   "sesgo_olas_m": -0.15,
    "acierto_clase_olas": 0.84
   },
   "1": {
-   "n": 133,
-   "mae_viento_kn": 3.9,
-   "sesgo_viento_kn": 3.1,
-   "acierto_clase_viento": 0.62,
-   "mae_olas_m": 0.23,
-   "sesgo_olas_m": -0.2,
+   "n": 141,
+   "mae_viento_kn": 3.8,
+   "sesgo_viento_kn": 3.0,
+   "acierto_clase_viento": 0.63,
+   "mae_olas_m": 0.25,
+   "sesgo_olas_m": -0.22,
    "acierto_clase_olas": 0.77
   },
   "2": {
-   "n": 109,
-   "mae_viento_kn": 4.2,
-   "sesgo_viento_kn": 3.7,
-   "acierto_clase_viento": 0.55,
-   "mae_olas_m": 0.29,
-   "sesgo_olas_m": -0.27,
+   "n": 117,
+   "mae_viento_kn": 4.1,
+   "sesgo_viento_kn": 3.6,
+   "acierto_clase_viento": 0.57,
+   "mae_olas_m": 0.3,
+   "sesgo_olas_m": -0.29,
    "acierto_clase_olas": 0.68
   },
   "3": {
-   "n": 85,
-   "mae_viento_kn": 5.5,
-   "sesgo_viento_kn": 5.3,
-   "acierto_clase_viento": 0.48,
-   "mae_olas_m": 0.36,
-   "sesgo_olas_m": -0.36,
-   "acierto_clase_olas": 0.56
+   "n": 93,
+   "mae_viento_kn": 5.1,
+   "sesgo_viento_kn": 4.6,
+   "acierto_clase_viento": 0.51,
+   "mae_olas_m": 0.39,
+   "sesgo_olas_m": -0.38,
+   "acierto_clase_olas": 0.58
   },
   "4": {
-   "n": 61,
-   "mae_viento_kn": 4.9,
-   "sesgo_viento_kn": 4.4,
-   "acierto_clase_viento": 0.52,
-   "mae_olas_m": 0.35,
-   "sesgo_olas_m": -0.31,
-   "acierto_clase_olas": 0.79
+   "n": 69,
+   "mae_viento_kn": 4.7,
+   "sesgo_viento_kn": 3.7,
+   "acierto_clase_viento": 0.51,
+   "mae_olas_m": 0.37,
+   "sesgo_olas_m": -0.34,
+   "acierto_clase_olas": 0.78
   },
   "5": {
-   "n": 37,
-   "mae_viento_kn": 9.0,
-   "sesgo_viento_kn": 8.5,
-   "acierto_clase_viento": 0.19,
-   "mae_olas_m": 0.47,
-   "sesgo_olas_m": -0.45,
-   "acierto_clase_olas": 0.57
+   "n": 45,
+   "mae_viento_kn": 8.3,
+   "sesgo_viento_kn": 6.0,
+   "acierto_clase_viento": 0.2,
+   "mae_olas_m": 0.44,
+   "sesgo_olas_m": -0.42,
+   "acierto_clase_olas": 0.6
   },
   "6": {
-   "n": 13,
-   "mae_viento_kn": 3.2,
-   "sesgo_viento_kn": 3.0,
-   "acierto_clase_viento": 0.46,
-   "mae_olas_m": 0.63,
-   "sesgo_olas_m": 0.6,
-   "acierto_clase_olas": 0.15
+   "n": 21,
+   "mae_viento_kn": 4.1,
+   "sesgo_viento_kn": 4.0,
+   "acierto_clase_viento": 0.57,
+   "mae_olas_m": 0.54,
+   "sesgo_olas_m": 0.52,
+   "acierto_clase_olas": 0.19
   }
  }
 }
