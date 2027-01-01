@@ -64,6 +64,69 @@ def guardar_obs(fila):
     return True
 
 
+def historico_boya(horas=240):
+    """Lee de Portus (poem.puertos.es) las ultimas `horas` horas de la boya 2820: olas y viento
+    (una fila por hora, aunque GitHub haya omitido ejecuciones). Devuelve filas en el formato de obs.csv."""
+    hasta = dt.datetime.now(dt.timezone.utc)
+    desde = hasta - dt.timedelta(hours=horas)
+    base = 'https://poem.puertos.es/portus/StationData?code=2820&params=%s&from=%s&to=%s'
+    f_ini = desde.strftime('%Y%m%d@%H%M')
+    f_fin = hasta.strftime('%Y%m%d') + '@2359'
+    filas = {}
+
+    def val(c):
+        # cada valor llega como [dato, calidad]; calidad 1 = bueno
+        if isinstance(c, list) and len(c) >= 2 and c[1] == 1 and c[0] is not None:
+            return c[0]
+        return None
+
+    for params in ('Hm0,Hmax,Tp,MeanDir', 'WindSpeed,WindDir,WindSpeedMax'):
+        j = pedir(base % (params, f_ini, f_fin))
+        cab = [c.split(' (')[0] for c in j[0]]
+        for fila in j[1]:
+            f = dt.datetime.fromtimestamp(fila[0], dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
+            d = filas.setdefault(f, {c: '' for c in CAMPOS})
+            d['fecha_utc'] = f
+            for nombre, c in zip(cab[1:], fila[1:]):
+                v = val(c)
+                if v is None:
+                    continue
+                if nombre == 'Hm0':
+                    d['olas_hm0'] = round(v, 2)
+                elif nombre == 'Hmax':
+                    d['olas_hmax'] = round(v, 2)
+                elif nombre == 'Tp':
+                    d['periodo_tp'] = round(v, 1)
+                elif nombre == 'MeanDir':
+                    d['olas_dir'] = round(v)
+                elif nombre == 'WindSpeed':
+                    d['viento_kn'] = round(v * 1.943844, 1)
+                elif nombre == 'WindDir':
+                    d['viento_dir'] = round(v)
+                elif nombre == 'WindSpeedMax':
+                    d['racha_kn'] = round(v * 1.943844, 1)
+    return [filas[k] for k in sorted(filas)]
+
+
+def guardar_varias(filas):
+    """Anade a obs.csv solo las horas que faltan. Devuelve cuantas ha anadido."""
+    conocidas = set()
+    existe = os.path.exists(OBS)
+    if existe:
+        with open(OBS, newline='', encoding='utf-8') as fh:
+            for r in csv.DictReader(fh):
+                conocidas.add(r['fecha_utc'])
+    nuevas = [f for f in filas if f['fecha_utc'] not in conocidas]
+    if not nuevas:
+        return 0
+    with open(OBS, 'a', newline='', encoding='utf-8') as fh:
+        w = csv.DictWriter(fh, fieldnames=CAMPOS)
+        if not existe:
+            w.writeheader()
+        w.writerows(nuevas)
+    return len(nuevas)
+
+
 def pronostico():
     q = urllib.parse.urlencode({'latitude': LAT, 'longitude': LON, 'hourly': 'wind_speed_10m,wind_gusts_10m,wind_direction_10m',
                                 'wind_speed_unit': 'kn', 'forecast_days': 8, 'timezone': 'GMT'})
@@ -97,6 +160,11 @@ def guardar_pron():
 
 if __name__ == '__main__':
     fallos = 0
+    try:
+        print('historico boya (240 h): anadidas', guardar_varias(historico_boya()), 'filas nuevas')
+    except Exception as e:
+        fallos += 1
+        print('ERROR historico boya (se usa la ultima lectura):', e)
     try:
         r = leer_boya()
         if r:
