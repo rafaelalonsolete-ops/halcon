@@ -1294,6 +1294,25 @@
    "fiabilidad_ia": 80.0,
    "coincide": true,
    "ia_mas_permisiva": false
+  },
+  {
+   "d": "2027-01-01",
+   "decision_ia": "NO_SALIR",
+   "decision_formula": "NO_SALIR",
+   "motivo_formula": "viento 4 Bft (4 o mas)",
+   "bft": 4.0,
+   "racha_bft": 5.0,
+   "viento_kmh": 30.0,
+   "racha_kmh": 52.0,
+   "viento_dir": "SO",
+   "olas_m": 1.29,
+   "olas_modelo_m": 1.08,
+   "boya_hs": 1.5,
+   "boya_tp": 5.2,
+   "periodo_s": 4.4,
+   "fiabilidad_ia": 75.0,
+   "coincide": true,
+   "ia_mas_permisiva": false
   }
  ]
 }
